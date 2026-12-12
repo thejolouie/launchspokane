@@ -1,0 +1,53 @@
+<svg viewBox="0 0 800 620" role="img" aria-label="Illustration of Spokane Falls pouring beneath the Monroe Street Bridge, with the Riverfront Park Pavilion and pine trees" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--river)"/><stop offset="1" stop-color="var(--river-deep)"/></linearGradient>
+<linearGradient id="fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--foam)"/><stop offset="1" stop-color="var(--mist)"/></linearGradient>
+<clipPath id="arch"><path d="M150 330 Q400 120 650 330 L650 360 L150 360Z"/></clipPath>
+</defs>
+<rect width="800" height="620" fill="url(#sky)"/>
+<circle cx="610" cy="120" r="46" fill="var(--sun)"/>
+<path d="M0 300 Q120 230 250 262 T520 240 T800 255 L800 380 L0 380Z" fill="var(--hill-far)"/>
+<path d="M0 330 Q160 280 300 305 T600 290 T800 300 L800 400 L0 400Z" fill="var(--hill-near)"/>
+<g class="pavilion" stroke="var(--steel)" stroke-width="1.6" fill="none">
+<path d="M90 300 L160 110 L230 300"/>
+<path d="M160 110 L112 300 M160 110 L134 300 M160 110 L160 300 M160 110 L186 300 M160 110 L208 300"/>
+<path d="M104 262 Q160 274 216 262 M118 224 Q160 233 202 224 M132 186 Q160 192 188 186 M146 148 Q160 151 174 148"/>
+<path d="M160 110 L160 84" stroke-width="2.4"/>
+</g>
+<path d="M0 352 L800 352 L800 620 L0 620Z" fill="var(--basalt)"/>
+<path d="M0 352 L800 352 L800 362 L0 362Z" fill="var(--basalt-light)"/>
+<g clip-path="url(#arch)"><rect x="150" y="150" width="500" height="210" fill="url(#sky)"/></g>
+<path d="M120 300 L680 300 L680 322 L120 322Z" fill="var(--concrete)"/>
+<path d="M120 296 L680 296 L680 302 L120 302Z" fill="var(--concrete-light)"/>
+<path d="M150 360 L150 330 Q400 120 650 330 L650 360 L620 360 L620 336 Q400 160 180 336 L180 360Z" fill="var(--concrete)"/>
+<path d="M180 336 Q400 160 620 336 L612 336 Q400 172 188 336Z" fill="var(--concrete-shade)"/>
+<g fill="var(--sky2)" opacity=".55">
+<path d="M205 322 L205 312 Q222 296 239 312 L239 322Z"/><path d="M252 322 L252 296 Q266 282 280 296 L280 322Z"/>
+<path d="M520 322 L520 296 Q534 282 548 296 L548 322Z"/><path d="M561 322 L561 312 Q578 296 595 312 L595 322Z"/>
+</g>
+<path d="M120 300 L120 360 L150 360 L150 300Z M650 300 L650 360 L680 360 L680 300Z" fill="var(--concrete-shade)"/>
+<path d="M120 286 L680 286 M150 286 L150 296 M260 286 L260 296 M370 286 L370 296 M430 286 L430 296 M540 286 L540 296 M650 286 L650 296" stroke="var(--concrete-light)" stroke-width="3"/>
+<path d="M262 360 Q330 352 400 356 Q470 352 540 360 L560 470 L240 470Z" fill="url(#fall)"/>
+<g stroke="var(--foam)" stroke-width="3" stroke-linecap="round" opacity=".8">
+<path d="M290 372 L284 448 M330 368 L326 456 M372 366 L370 460 M414 366 L416 460 M456 368 L460 456 M500 372 L506 448"/>
+</g>
+<path d="M150 362 Q200 380 262 360 L240 470 Q170 452 110 470 L80 420Z" fill="var(--basalt-light)"/>
+<path d="M650 362 Q600 380 540 360 L560 470 Q630 452 700 470 L720 420Z" fill="var(--basalt-light)"/>
+<path d="M0 470 Q200 440 400 462 T800 466 L800 620 L0 620Z" fill="url(#water)"/>
+<g fill="var(--foam)" opacity=".75">
+<ellipse cx="400" cy="472" rx="210" ry="16"/><ellipse cx="300" cy="490" rx="90" ry="6"/><ellipse cx="520" cy="496" rx="70" ry="5"/>
+</g>
+<g stroke="var(--mist)" stroke-width="2" stroke-linecap="round" opacity=".6" fill="none">
+<path d="M80 540 Q130 534 180 540 M250 566 Q320 558 390 566 M500 548 Q560 541 620 548 M660 590 Q710 584 760 590"/>
+</g>
+<g fill="var(--pine)">
+<path d="M28 620 L28 520 L4 520 L40 400 L76 520 L52 520 L52 620Z"/>
+<path d="M70 620 L80 470 L58 470 L92 340 L126 470 L104 470 L114 620Z"/>
+<path d="M730 620 L740 460 L716 460 L752 330 L788 460 L764 460 L774 620Z"/>
+<path d="M690 620 L696 530 L676 530 L704 440 L732 530 L712 530 L716 620Z"/>
+</g>
+<g fill="var(--pine-light)" opacity=".5">
+<path d="M40 400 L56 455 L40 452Z"/><path d="M92 340 L110 405 L92 400Z"/><path d="M752 330 L770 395 L752 390Z"/>
+</g>
+</svg>

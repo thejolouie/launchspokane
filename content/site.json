@@ -1,0 +1,17 @@
+{
+  "name": "Launch Spokane",
+  "domain": "launchspokane.com",
+  "tagline": "A practical guide to starting and growing a business in Spokane.",
+  "logo": "",
+  "logo_note": "Set logo to a file in static/img/ (for example /img/logo.svg) once Jordan's logos arrive. Empty means the built-in wordmark is used.",
+  "contact_email": "hello@launchspokane.com",
+  "contact_note": "GUESS: this address may not exist yet. Change it before going live.",
+  "free_guide_url": "https://arcanedesigner.com/free-guide/",
+  "kits": {
+    "start-a-business": {"name": "Start a Business with AI", "url": "https://arcanedesigner.com/kits/start-a-business/"},
+    "ai-for-marketing": {"name": "AI for Marketing", "url": "https://arcanedesigner.com/kits/ai-for-marketing/"},
+    "build-your-website": {"name": "Build Your Website with AI", "url": "https://arcanedesigner.com/kits/build-your-website/"},
+    "ai-beginner": {"name": "AI Beginner Kit", "url": "https://arcanedesigner.com/kits/ai-beginner/"},
+    "free-guide": {"name": "the free 7-day AI guide", "url": "https://arcanedesigner.com/free-guide/"}
+  }
+}
