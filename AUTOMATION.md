@@ -1,21 +1,34 @@
-# How guides get published (the system)
+# How the blog runs itself
 
-Goal: one or two genuinely useful local guides a week, with the only human step being Jordan's 10-minute Monday approval.
+**Cadence:** a new post every Monday, Wednesday and Friday, about Spokane startups and small businesses.
+**The only human step:** Jordan's 10-minute Monday review.
 
-## The weekly loop
+## The loop
 
-1. **Thursday, Claude scheduled task: draft.** Picks the next topic from `content/queue.json` (skipping any whose `needs` aren't met yet), researches it from official and local sources, writes `content/guides/<slug>.md` with `status: draft`, every unconfirmed fact listed in `checks`, and every source linked. Opens a pull request titled "Guide draft: <title>" with the checks list in the description, and removes the topic from the queue.
-2. **Monday, Jordan (10 minutes): approve.** Opens the PR's preview, ticks through the `checks`, fixes or comments on anything wrong. When satisfied, changes `status: draft` to `status: published` (or tells Claude in the PR) and merges.
-3. **On merge, GitHub Actions: publish.** Builds the site and deploys it. Sitemap and RSS update automatically.
+1. **Thursday, Claude scheduled task: write next week's posts.** Writes three posts (Mon, Wed, Fri of the following week) into `content/blog/YYYY-MM-DD-slug.md` with `status: draft`, following GUIDES.md (quick answer, key figures, a chart where there's real data, FAQ, sources, and a `checks:` list of facts a person must confirm). Opens one pull request, "Blog: week of <date>", listing every check.
+2. **Monday, Jordan (10 minutes): approve.** Opens the PR preview, reads the checks, fixes or comments. Changes `status: draft` to `status: approved` (or tells Claude in the PR) and merges.
+3. **Every morning, GitHub Actions: publish.** The site rebuilds at about 5 AM Pacific. Any approved post whose date has arrived goes live, and the sitemap, RSS feed and `llms.txt` update with it. Nothing goes live early and nothing waits on a person once approved.
 
-## The monthly freshness check
+If Jordan misses a Monday, nothing breaks: unapproved drafts simply don't publish.
 
-**First of each month, Claude scheduled task: re-verify.** Re-opens every source link in published guides, compares fees, dates and names to what the guide says, and opens one PR with any corrections and a new `updated:` date. Also refreshes the events guide once it exists.
+## Monthly freshness check
+
+**First of each month, Claude scheduled task:** re-opens every source link in published guides and posts, compares fees, dates and names, and opens one PR with corrections and a new `updated:` date.
+
+## Content mix (so it doesn't get repetitive)
+
+- **Monday: Spokane startups and local business news** (openings, programs, grants, events), always linking the original reporting or the organization's own page.
+- **Wednesday: money, licenses, taxes and deadlines**, with numbers from official sources.
+- **Friday: how-to** (marketing, getting found, practical AI).
+
+## Arcane Designer mentions
+
+Posts 1 to 4 never mention it (the build warns if one does). From post 5, at most about one post in four, and only where a kit genuinely helps with the task in that post, always saying it's the same team.
 
 ## Ground rules for the scheduled tasks
 
 - Never publish directly: drafts only, always through a PR.
-- Never invent local businesses, quotes, prices or events. If a fact can't be confirmed from a source, it goes in `checks` or the topic waits.
-- Follow GUIDES.md.
+- Never invent local businesses, quotes, prices, events or statistics. Unconfirmed facts go in `checks`, or the topic waits.
+- Real Spokane businesses are featured only with the owner's OK.
 
-These tasks are set up once the `launchspokane` repository exists and the site is live.
+These tasks are switched on once the `launchspokane` repository exists and the site is live.

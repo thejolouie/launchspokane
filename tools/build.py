@@ -1,43 +1,54 @@
 #!/usr/bin/env python3
 """Build launchspokane.com into _site/.
 
-    python3 tools/build.py            # production: published guides only
-    python3 tools/build.py --drafts   # preview: drafts too, with their fact-check list
+    python3 tools/build.py            # production: approved posts dated today or earlier, published guides
+    python3 tools/build.py --drafts   # everything, with fact-check boxes and draft/scheduled tags
+    python3 tools/build.py --preview  # --drafts plus relative links, to open the files directly
 
 Standard library only. Content lives in content/, static files in static/.
+Posts publish themselves: a post with status: approved goes live on its date (Pacific time)
+because the GitHub Action rebuilds the site every morning.
 """
-import html, json, re, shutil, sys
-from datetime import date
+import hashlib, html, json, re, shutil, sys
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 SITE = json.loads((ROOT / "content/site.json").read_text())
-PREVIEW = "--preview" in sys.argv  # relative links, for previewing as plain files
+PREVIEW = "--preview" in sys.argv
 DRAFTS = "--drafts" in sys.argv or PREVIEW
+TODAY = datetime.now(ZoneInfo("America/Los_Angeles")).date()
 BASE = f"https://{SITE['domain']}"
-V = "1"  # bump after CSS changes
-CATS = {"Start": "Getting started", "Resources": "Local help", "Grow": "Growing", "AI": "Using AI"}
+V = "2"  # bump after CSS changes
+GUIDE_CATS = {"Start": "Getting started", "Resources": "Local help", "Grow": "Growing", "AI": "Using AI"}
+NUM = re.compile(r"^\d+\.\s*")
 
 esc = lambda s: html.escape(str(s), quote=True)
 
 
 # ---------- content ----------
 
-def parse_guide(path):
+def parse(path):
     head, body = path.read_text().split("\n---\n", 1)
     meta, key = {}, None
     for line in head.splitlines():
         if line.startswith("- ") and key:
             meta.setdefault(key, []).append(line[2:].strip())
-        elif ":" in line:
+        elif ":" in line and not line.startswith(" "):
             key, val = line.split(":", 1)
             key, val = key.strip(), val.strip()
             meta[key] = val if val else []
-    meta["slug"] = path.stem
+    pairs = lambda k: [[p.strip() for p in s.split("|")] for s in meta.get(k, [])]
+    meta["slug"] = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
     meta["body"] = body
-    meta["sources"] = [dict(zip(("name", "url"), [p.strip() for p in s.split("|", 1)])) for s in meta.get("sources", [])]
+    meta["sources"] = [{"name": a, "url": b} for a, b, *_ in pairs("sources")]
+    meta["faq"] = [(a, b) for a, b, *_ in pairs("faq")]
+    meta["stats"] = [(a, b) for a, b, *_ in pairs("stats")]
+    meta["chart"] = [(a, float(b), (c[0] if c else b)) for a, b, *c in pairs("chart")]
     meta.setdefault("checks", [])
+    meta["day"] = date.fromisoformat(meta["date"])
     return meta
 
 
@@ -47,8 +58,7 @@ def inline(s):
     s = re.sub(r"(?<!\*)\*(?!\s)(.+?)\*", r"<em>\1</em>", s)
     def link(m):
         text, url = m.group(1), m.group(2)
-        ext = url.startswith("http") and SITE["domain"] not in url
-        rel = ' rel="noopener"' if ext else ""
+        rel = ' rel="noopener"' if url.startswith("http") and SITE["domain"] not in url else ""
         return f'<a href="{url}"{rel}>{text}</a>'
     return re.sub(r"\[(.+?)\]\((\S+?)\)", link, s)
 
@@ -70,7 +80,7 @@ def markdown(md):
             flush()
             lvl = 2 if s.startswith("## ") else 3
             text = s[lvl + 1:]
-            anchor = re.sub(r"[^a-z0-9]+", "-", re.sub(r"^\d+\.\s*", "", text.lower())).strip("-")
+            anchor = re.sub(r"[^a-z0-9]+", "-", NUM.sub("", text.lower())).strip("-")
             if lvl == 2: toc.append((anchor, text))
             out.append(f'<h{lvl} id="{anchor}">{inline(text)}</h{lvl}>')
         elif s.startswith("> "):
@@ -90,32 +100,77 @@ def markdown(md):
     return "\n".join(out), toc
 
 
-def nice_date(d):
-    y, m, dd = map(int, d.split("-"))
-    return date(y, m, dd).strftime("%B %-d, %Y")
+nice = lambda d: d.strftime("%A, %B %-d, %Y")
+short = lambda d: d.strftime("%b %-d, %Y")
 
-
-guides = [parse_guide(p) for p in sorted((ROOT / "content/guides").glob("*.md"))]
+guides = [parse(p) for p in sorted((ROOT / "content/guides").glob("*.md"))]
 guides = [g for g in guides if g.get("status") == "published" or DRAFTS]
-guides.sort(key=lambda g: g["date"], reverse=True)
+guides.sort(key=lambda g: g["day"], reverse=True)
+for g in guides: g["section"] = "guides"
+
+all_posts = sorted((parse(p) for p in (ROOT / "content/blog").glob("*.md")), key=lambda p: p["day"])
+for i, p in enumerate(all_posts, 1):
+    p["n"], p["section"] = i, "blog"
+    if i < SITE.get("arcane_from_post", 5) and "arcane" in p["body"].lower():
+        print(f"WARNING: post {i} ({p['slug']}) mentions Arcane Designer before post {SITE['arcane_from_post']}")
+live = lambda p: p.get("status") in ("approved", "published") and p["day"] <= TODAY
+posts = [p for p in all_posts if DRAFTS or live(p)]
+posts.sort(key=lambda p: p["day"], reverse=True)
+
+
+# ---------- graphics ----------
+
+def mark(ring="var(--char)", size=34, cls="mark"):
+    return (f'<svg class="{cls}" viewBox="0 0 100 100" width="{size}" height="{size}" aria-hidden="true">'
+            f'<circle cx="50" cy="50" r="40" fill="none" stroke="{ring}" stroke-width="10"/>'
+            f'<path d="M34 66 L63 37 M41 36 H64 V59" fill="none" stroke="{ring}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+ICONS = {  # simple line icons for covers, 0..100 box
+    "Deadlines": '<rect x="14" y="20" width="72" height="66" rx="6"/><path d="M14 38 H86 M32 12 V28 M68 12 V28 M30 54 h8 M46 54 h8 M62 54 h8 M30 70 h8 M46 70 h8"/>',
+    "Money": '<circle cx="50" cy="50" r="36"/><path d="M60 36 Q50 28 40 36 Q34 44 46 49 L54 52 Q66 57 60 65 Q50 72 40 64 M50 22 V30 M50 70 V78"/>',
+    "How-to": '<path d="M20 30 h14 M20 50 h14 M20 70 h14 M44 30 h36 M44 50 h36 M44 70 h24"/>',
+    "Startups": '<path d="M50 12 Q72 30 66 62 L34 62 Q28 30 50 12Z M34 62 L24 78 L40 70 M66 62 L76 78 L60 70 M44 70 L50 88 L56 70"/><circle cx="50" cy="38" r="7"/>',
+    "Resources": '<path d="M50 88 Q22 56 22 38 A28 28 0 0 1 78 38 Q78 56 50 88Z"/><circle cx="50" cy="38" r="10"/>',
+    "AI": '<path d="M50 14 L57 43 L86 50 L57 57 L50 86 L43 57 L14 50 L43 43Z"/>',
+}
+
+
+def cover(p, w=1200, h=600):
+    """Brand cover: yellow field, giant cropped logo ring, the post's key figure, category strip."""
+    seed = int(hashlib.md5(p["slug"].encode()).hexdigest(), 16)
+    cx, cy, r = 930 + seed % 110, 210 + (seed >> 8) % 140, 290 + (seed >> 16) % 60
+    icon = ICONS.get(p.get("category"), ICONS["How-to"])
+    fig = p["stats"][0] if p["stats"] else None
+    figure = (f'<text x="72" y="330" font-family="Oswald,Arial Narrow,sans-serif" font-weight="600" font-size="{150 if len(fig[1]) < 7 else 110}" fill="#313640" stroke="#fff649" stroke-width="14" paint-order="stroke">{esc(fig[1])}</text>'
+              f'<text x="76" y="392" font-family="Source Sans 3,Arial,sans-serif" font-weight="700" font-size="34" fill="#313640" stroke="#fff649" stroke-width="12" paint-order="stroke" stroke-linejoin="round">{esc(fig[0][:40])}</text>') if fig else ""
+    return f"""<svg viewBox="0 0 {w} {h}" role="img" aria-label="{esc(p.get('category', 'Post'))} graphic: {esc(fig[1] + ' ' + fig[0] if fig else p['title'])}">
+<rect width="{w}" height="{h}" fill="#fff649"/>
+<g transform="translate({cx} {cy})" stroke="#313640" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".92">
+<circle r="{r}" stroke-width="{r*0.2:.0f}"/>
+<path d="M{-r*0.4:.0f} {r*0.4:.0f} L{r*0.3:.0f} {-r*0.3:.0f} M{-r*0.22:.0f} {-r*0.32:.0f} H{r*0.32:.0f} V{r*0.22:.0f}" stroke-width="{r*0.22:.0f}"/>
+</g>
+<rect x="0" y="{h-92}" width="{w}" height="92" fill="#313640"/>
+<g transform="translate(72 {h-78}) scale(.64)" stroke="#fff649" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round">{icon}</g>
+<text x="152" y="{h-34}" font-family="Oswald,Arial Narrow,sans-serif" font-size="32" letter-spacing="4" fill="#fff649">{esc(p.get('category', '').upper())}  ·  LAUNCH SPOKANE</text>
+<g transform="translate(72 72)">{mark('#313640', 96, 'm')}</g>
+{figure}
+</svg>"""
 
 
 # ---------- layout ----------
 
-def wordmark():
+def wordmark(ring="var(--char)"):
     if SITE.get("logo"):
         return f'<img src="{esc(SITE["logo"])}" alt="{esc(SITE["name"])}" height="40">'
-    return ('<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="var(--river)"/>'
-            '<path d="M8 27 Q14 21 20 25 T32 23 L32 32 L8 32Z" fill="var(--foam)"/>'
-            '<path d="M13 26 L20 9 L27 26" fill="none" stroke="var(--lilac)" stroke-width="2.6" stroke-linejoin="round"/></svg>'
-            f'<span>{esc(SITE["name"])}</span>')
+    return mark(ring) + f'<span>{esc(SITE["name"])}</span>'
 
 
-def page(title, desc, path, body, *, schema=None, cls=""):
+def page(title, desc, path, body, *, schema=None, cls="", og_type="website"):
     canonical = BASE + path
     full = title if title == SITE["name"] else f"{title} | {SITE['name']}"
-    ld = f'<script type="application/ld+json">{json.dumps(schema)}</script>' if schema else ""
-    nav = [("/guides/", "Guides"), ("/#local-help", "Local help"), ("/#workshops", "Workshops"), ("/about/", "About")]
+    ld = "".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in (schema or []))
+    nav = [("/blog/", "Blog"), ("/guides/", "Guides"), ("/#local-help", "Local help"), ("/about/", "About")]
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -123,11 +178,12 @@ def page(title, desc, path, body, *, schema=None, cls=""):
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{canonical}"><meta property="og:type" content="website">
+<meta property="og:url" content="{canonical}"><meta property="og:type" content="{og_type}">
+<meta property="og:image" content="{BASE}{SITE.get('og_image', '')}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
-<link rel="alternate" type="application/rss+xml" title="{esc(SITE['name'])} guides" href="/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="{esc(SITE['name'])}" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v={V}">{ld}
 </head><body class="{cls}">
 <header class="top"><div class="wrap">
@@ -136,19 +192,29 @@ def page(title, desc, path, body, *, schema=None, cls=""):
 </div></header>
 <main>{body}</main>
 <footer class="foot"><div class="wrap">
-<div><a class="brand" href="/">{wordmark()}</a><p>{esc(SITE['tagline'])}</p></div>
-<div><h2>Read</h2><a href="/guides/">All guides</a><a href="/feed.xml">RSS feed</a></div>
-<div><h2>About</h2><a href="/about/">Who runs this</a><a href="/about/#how-we-write">How we write guides</a><a href="mailto:{esc(SITE['contact_email'])}">{esc(SITE['contact_email'])}</a></div>
+<div><a class="brand" href="/">{wordmark('var(--yellow)')}</a><p>{esc(SITE['tagline'])} New posts every {esc(SITE['blog_days'])}.</p></div>
+<div><h2>Read</h2><a href="/blog/">Blog</a><a href="/guides/">Guides</a><a href="/feed.xml">RSS feed</a></div>
+<div><h2>About</h2><a href="/about/">Who runs this</a><a href="/about/#how-we-write">How we write</a><a href="mailto:{esc(SITE['contact_email'])}">{esc(SITE['contact_email'])}</a></div>
 <p class="small">Launch Spokane is run by the team behind <a href="https://arcanedesigner.com/">Arcane Designer</a>. We’re not affiliated with the City of Spokane. Check fees and rules with the agency before you file.</p>
 </div></footer>
 </body></html>"""
 
 
-def card(g):
-    return f"""<a class="card" href="/guides/{g['slug']}/">
-<span class="cat">{esc(CATS.get(g.get('category'), g.get('category', 'Guide')))}</span>
-<h3>{esc(g['title'])}</h3><p>{esc(g['summary'])}</p>
-{'<span class="draft-tag">Draft</span>' if g.get('status') != 'published' else ''}</a>"""
+def status_tag(p):
+    if p["section"] == "blog" and p.get("status") in ("approved", "published"):
+        return "" if p["day"] <= TODAY else f'<span class="draft-tag">Goes live {p["day"].strftime("%a %b %-d")}</span>'
+    if p["section"] == "guides" and p.get("status") == "published":
+        return ""
+    return f'<span class="draft-tag">Draft{(" · " + p["day"].strftime("%a %b %-d")) if p["section"] == "blog" else ""}</span>'
+
+
+def card(p):
+    is_post = p["section"] == "blog"
+    label = p.get("category", "Post") if is_post else GUIDE_CATS.get(p.get("category"), "Guide")
+    art = f'<span class="cover">{cover(p)}</span>' if is_post else ""
+    when = f'<time datetime="{p["date"]}">{short(p["day"])}</time>' if is_post else ""
+    return f"""<a class="card" href="/{p['section']}/{p['slug']}/">{art}<span class="body">
+<span class="cat">{esc(label)}</span><h3>{esc(p['title'])}</h3><p>{esc(p['summary'])}</p>{when}</span>{status_tag(p)}</a>"""
 
 
 HERO = (ROOT / "tools/hero.svg").read_text()
@@ -164,15 +230,21 @@ def home():
              ("Spokane Public Library", "Business plan software and market research", "https://www.spokanelibrary.org/business"),
              ("SIMBA", "Coaching and grant help for independents", "https://www.spokaneindependent.org/"),
              ("Greater Spokane Inc.", "The region’s chamber of commerce", "https://greaterspokane.org/")]
-    latest = "".join(card(g) for g in guides[:6]) or '<p class="empty">The first guides are on their way.</p>'
+    latest = "".join(card(p) for p in posts[:3]) or '<p class="empty">The first posts are on their way.</p>'
+    gl = "".join(card(g) for g in guides[:3])
     body = f"""
 <section class="hero"><div class="wrap hero-grid">
 <div class="hero-text">
 <h1>Start and grow a business in Spokane</h1>
-<p class="lede">Plain-English guides to licenses, free local help, marketing and the tools that save you time. Written for people building something here, checked against the source.</p>
-<div class="actions"><a class="btn" href="/guides/start-a-business-in-spokane/">Start with the checklist</a><a class="btn ghost" href="/guides/">Browse all guides</a></div>
+<p class="lede">Plain-English guides, and new posts every {esc(SITE['blog_days'])}, on licenses, free local help, marketing and the tools that save you time. Checked against the source.</p>
+<div class="actions"><a class="btn" href="/guides/start-a-business-in-spokane/">Start with the checklist</a><a class="btn ghost" href="/blog/">Read the blog</a></div>
 </div>
-<figure class="hero-art">{HERO}<figcaption>Spokane Falls, under the Monroe Street Bridge</figcaption></figure>
+<figure class="hero-art">{HERO}<figcaption>SPOKANE FALLS · MONROE STREET BRIDGE</figcaption></figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+<div class="head-row"><h2>New on the blog</h2><a class="more" href="/blog/">All posts</a></div>
+<div class="cards">{latest}</div>
 </div></section>
 
 <section class="band steps-band"><div class="wrap">
@@ -182,8 +254,8 @@ def home():
 </div></section>
 
 <section class="band"><div class="wrap">
-<div class="head-row"><h2>Latest guides</h2><a class="more" href="/guides/">All guides</a></div>
-<div class="cards">{latest}</div>
+<div class="head-row"><h2>Guides</h2><a class="more" href="/guides/">All guides</a></div>
+<div class="cards">{gl}</div>
 </div></section>
 
 <section class="band help-band" id="local-help"><div class="wrap">
@@ -193,7 +265,7 @@ def home():
 <a class="more" href="/guides/spokane-small-business-resources/">The full list, with what each is good for</a>
 </div></section>
 
-<section class="band workshop-band" id="workshops"><div class="wrap two">
+<section class="band" id="workshops"><div class="wrap two">
 <div><h2>AI Monday Live</h2>
 <p>Free, hands-on workshops for Spokane owners and marketers. Bring a laptop and one task you hate doing. You leave with it done and a way to do it faster next time.</p>
 <p class="small">Dates and venue to be announced.</p></div>
@@ -202,78 +274,122 @@ def home():
 <a class="btn" href="{esc(SITE['free_guide_url'])}">Get the free guide</a></div>
 </div></section>
 """
-    schema = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "url": BASE + "/"}
-    return page(SITE["name"], SITE["tagline"], "/", body, schema=schema, cls="home")
+    org = {"@context": "https://schema.org", "@type": "Organization", "name": SITE["name"], "url": BASE + "/",
+           "logo": BASE + "/img/brand/ls-profile-pic.png", "email": SITE["contact_email"],
+           "areaServed": {"@type": "City", "name": "Spokane, Washington"}}
+    site = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "url": BASE + "/"}
+    return page(SITE["name"], SITE["tagline"], "/", body, schema=[org, site], cls="home")
 
 
-def guide_page(g):
-    content, toc = markdown(g["body"])
-    kit = SITE["kits"].get(g.get("kit", ""))
+def article(p):
+    is_post = p["section"] == "blog"
+    content, toc = markdown(p["body"])
+    path = f"/{p['section']}/{p['slug']}/"
+    kit = SITE["kits"].get(p.get("kit", ""))
     draft = ""
-    if g.get("status") != "published":
-        draft = ('<aside class="draft"><strong>Draft preview: check these before publishing</strong><ul>'
-                 + "".join(f"<li>{inline(c)}</li>" for c in g["checks"]) + "</ul></aside>")
-    sources = "".join(f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["name"])}</a></li>' for s in g["sources"])
-    num = re.compile(r"^\d+\.\s*")
-    tocs = "".join(f'<a href="#{a}">{esc(num.sub("", t))}</a>' for a, t in toc)
+    if p.get("checks") and DRAFTS:
+        draft = ('<aside class="draft"><strong>Check before approving</strong><ul>'
+                 + "".join(f"<li>{inline(c)}</li>" for c in p["checks"]) + "</ul></aside>")
+    answer = f'<section class="answer"><h2>Quick answer</h2><p>{inline(p["answer"])}</p></section>' if p.get("answer") else ""
+    stats = ('<div class="stats">' + "".join(f'<div class="stat"><b>{esc(v)}</b><span>{esc(k)}</span></div>' for k, v in p["stats"]) + "</div>") if p["stats"] else ""
+    chart = ""
+    if p["chart"]:
+        top = max(v for _, v, _ in p["chart"]) or 1
+        chart = (f'<figure class="chart"><h3>{esc(p.get("chart_title", ""))}</h3>'
+                 + "".join(f'<div class="row"><span>{esc(k)}</span><div class="bar"><i style="width:{max(v / top * 100, 2):.1f}%"></i><em>{esc(d)}</em></div></div>' for k, v, d in p["chart"])
+                 + (f'<figcaption class="small">{esc(p["chart_note"])}</figcaption>' if p.get("chart_note") else "") + "</figure>")
+    faq = ('<section class="faq"><h2 id="faq">Questions people ask</h2>' + "".join(f"<h3>{esc(q)}</h3><p>{inline(a)}</p>" for q, a in p["faq"]) + "</section>") if p["faq"] else ""
+    if p["faq"]: toc.append(("faq", "Questions people ask"))
+    sources = "".join(f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["name"])}</a></li>' for s in p["sources"])
+    tocs = "".join(f'<a href="#{a}">{esc(NUM.sub("", t))}</a>' for a, t in toc)
     kitbox = (f'<aside class="kit"><h2>Want help with the AI part?</h2><p>{esc(kit["name"])} is made by Arcane Designer, the team that runs Launch Spokane. '
-              f'It’s optional: everything in this guide works without it.</p><a href="{esc(kit["url"])}">See {esc(kit["name"])}</a></aside>') if kit else ""
+              f'It’s optional: everything here works without it.</p><a href="{esc(kit["url"])}">See {esc(kit["name"])}</a></aside>') if kit else ""
+    label = esc(p.get("category", "")) if is_post else esc(GUIDE_CATS.get(p.get("category"), ""))
+    when = f'{"Published" if is_post else "Updated"} {nice(date.fromisoformat(p.get("updated") or p["date"]))}'
+    art = f'<div class="post-cover">{cover(p)}</div>' if is_post else ""
     body = f"""
-<article class="guide">
+<article>
 <header class="guide-head"><div class="wrap narrow">
-<a class="crumb" href="/guides/">Guides</a> <span class="cat">{esc(CATS.get(g.get('category'), ''))}</span>
-<h1>{esc(g['title'])}</h1><p class="lede">{esc(g['summary'])}</p>
-<p class="meta">Updated {nice_date(g.get('updated') or g['date'])} · Checked against official sources</p>
-</div></header>
+<a class="crumb" href="/{p['section']}/">{'Blog' if is_post else 'Guides'}</a> <span class="cat">{label}</span>
+<h1>{esc(p['title'])}</h1><p class="lede">{esc(p['summary'])}</p>
+<p class="meta">{when} · By the Launch Spokane team · Checked against the sources below</p>
+</div></header>{art}
 <div class="wrap guide-grid">
 <nav class="toc" aria-label="On this page"><h2>On this page</h2>{tocs}</nav>
-<div class="prose">{draft}{content}
+<div class="prose">{draft}{answer}{stats}{content}{chart}{faq}
 <section class="sources"><h2 id="sources">Sources</h2><ul>{sources}</ul>
 <p class="small">Fees and rules change. If something here is out of date, email <a href="mailto:{esc(SITE['contact_email'])}">{esc(SITE['contact_email'])}</a> and we’ll fix it.</p></section>
 {kitbox}</div>
 </div></article>"""
-    schema = {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["summary"],
-              "datePublished": g["date"], "dateModified": g.get("updated") or g["date"],
-              "publisher": {"@type": "Organization", "name": SITE["name"], "url": BASE},
-              "mainEntityOfPage": f"{BASE}/guides/{g['slug']}/"}
-    return page(g["title"], g["summary"], f"/guides/{g['slug']}/", body, schema=schema, cls="guide-page")
+    org = {"@type": "Organization", "name": SITE["name"], "url": BASE, "logo": BASE + "/img/brand/ls-profile-pic.png"}
+    schema = [{"@context": "https://schema.org", "@type": "BlogPosting" if is_post else "Article", "headline": p["title"],
+               "description": p["summary"], "datePublished": p["date"], "dateModified": p.get("updated") or p["date"],
+               "author": org, "publisher": org, "mainEntityOfPage": BASE + path, "image": BASE + SITE.get("og_image", ""),
+               "about": {"@type": "City", "name": "Spokane, Washington"},
+               "citation": [s["url"] for s in p["sources"]]},
+              {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                  {"@type": "ListItem", "position": 1, "name": SITE["name"], "item": BASE + "/"},
+                  {"@type": "ListItem", "position": 2, "name": "Blog" if is_post else "Guides", "item": f"{BASE}/{p['section']}/"},
+                  {"@type": "ListItem", "position": 3, "name": p["title"], "item": BASE + path}]}]
+    if p["faq"]:
+        schema.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"\[(.+?)\]\(\S+?\)", r"\1", a)}} for q, a in p["faq"]]})
+    return page(p["title"], p["summary"], path, body, schema=schema, og_type="article")
 
 
-def guides_index():
-    groups = ""
-    for key, label in CATS.items():
-        items = [g for g in guides if g.get("category") == key]
-        if items:
-            groups += f'<h2>{label}</h2><div class="cards">{"".join(card(g) for g in items)}</div>'
-    body = f"""<section class="band page-head"><div class="wrap"><h1>Guides</h1>
-<p class="lede">Practical, local and checked against the source. New guides most weeks.</p></div></section>
-<section class="band"><div class="wrap">{groups or '<p class="empty">The first guides are on their way.</p>'}</div></section>"""
-    return page("Guides", "Practical guides to starting and growing a business in Spokane.", "/guides/", body)
+def listing(title, lede, path, items, is_post):
+    if is_post:
+        inner = f'<div class="cards">{"".join(card(p) for p in items)}</div>' if items else '<p class="empty">The first posts are on their way.</p>'
+    else:
+        inner = ""
+        for key, label in GUIDE_CATS.items():
+            group = [g for g in items if g.get("category") == key]
+            if group:
+                inner += f'<h2>{label}</h2><div class="cards">{"".join(card(g) for g in group)}</div>'
+    body = f"""<section class="band page-head"><div class="wrap"><h1>{title}</h1><p class="lede">{lede}</p></div></section>
+<section class="band"><div class="wrap">{inner}</div></section>"""
+    return page(title, lede, path, body)
 
 
 def about():
     body = f"""<section class="band page-head"><div class="wrap"><h1>Who runs Launch Spokane</h1>
-<p class="lede">A local guide for people starting and growing businesses here, made by Spokane people.</p></div></section>
+<p class="lede">A local guide for people starting and growing businesses here.</p></div></section>
 <section class="band"><div class="wrap narrow prose">
 <p>Launch Spokane is run by Jordan and Nathan, the brothers behind <a href="https://arcanedesigner.com/">Arcane Designer</a>, which makes step-by-step AI kits for small businesses. We started this site because the same questions kept coming up: what license do I need, who gives free advice, how do I get found online. The answers were scattered across a dozen agency websites.</p>
-<p>Some guides mention an Arcane Designer kit where it genuinely helps with a step. We’ll always say when we’re pointing to our own product, and every guide works without buying anything.</p>
-<h2 id="how-we-write">How we write guides</h2>
+<p>Some posts mention an Arcane Designer kit where it genuinely helps. We’ll always say when we’re pointing to our own product, and everything here works without buying anything.</p>
+<h2 id="how-we-write">How we write</h2>
 <ul>
-<li><strong>Sources first.</strong> Fees, rules and deadlines come from the agency’s own page, linked at the bottom of every guide.</li>
+<li><strong>Answer first.</strong> Every post opens with a short, direct answer, then the detail.</li>
+<li><strong>Sources first.</strong> Fees, rules and deadlines come from the agency’s own page, linked at the bottom of every post.</li>
 <li><strong>People check every fact.</strong> We use AI to research and draft, then a person checks each local fact against its source before anything is published.</li>
 <li><strong>Kept current.</strong> We re-check published guides regularly and show the date each was last updated.</li>
-<li><strong>No paid placements.</strong> Nobody pays to be listed in a guide.</li>
+<li><strong>No paid placements.</strong> Nobody pays to be featured.</li>
 </ul>
 <h2>Get in touch</h2>
 <p>Spotted something out of date, or want your Spokane business featured? Email <a href="mailto:{esc(SITE['contact_email'])}">{esc(SITE['contact_email'])}</a>.</p>
 </div></section>"""
-    return page("About", "Who runs Launch Spokane and how we write our guides.", "/about/", body)
+    return page("About", "Who runs Launch Spokane and how we write.", "/about/", body)
 
 
 def not_found():
     body = """<section class="band page-head"><div class="wrap"><h1>That page isn’t here</h1>
-<p class="lede">It may have moved. Try the <a href="/guides/">guides</a> or go <a href="/">home</a>.</p></div></section>"""
+<p class="lede">It may have moved. Try the <a href="/blog/">blog</a>, the <a href="/guides/">guides</a> or go <a href="/">home</a>.</p></div></section>"""
     return page("Page not found", "Page not found.", "/404.html", body)
+
+
+def plain(p):
+    """A page as clean Markdown, for llms-full.txt."""
+    parts = [f"# {p['title']}", f"URL: {BASE}/{p['section']}/{p['slug']}/", f"Published: {p['date']}", "", p["summary"], ""]
+    if p.get("answer"):
+        parts += [f"Quick answer: {p['answer']}", ""]
+    if p["stats"]:
+        parts += [f"- {k}: {v}" for k, v in p["stats"]] + [""]
+    parts.append(p["body"].strip())
+    if p["faq"]:
+        parts += ["", "## Questions people ask"] + [f"\n### {q}\n{a}" for q, a in p["faq"]]
+    if p["sources"]:
+        parts += ["", "Sources:"] + [f"- {s['name']}: {s['url']}" for s in p["sources"]]
+    return "\n".join(parts)
 
 
 # ---------- write ----------
@@ -290,7 +406,7 @@ def relativize(rel, text):
 
 def write(rel, text):
     if PREVIEW and rel.endswith(".html"):
-        text = relativize(rel, text)
+        text = relativize(rel, text).replace("</title>", '</title>\n<meta name="claude:search" content="Preview of Launch Spokane, a local website and blog for starting and growing a business in Spokane, Washington. Bright yellow and charcoal brand with a circle-arrow logo, a black-and-white illustration of Spokane Falls, blog posts with quick answers, charts and FAQs, guides and a list of free local business help.">', 1)
     p = OUT / rel
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(text)
@@ -300,21 +416,34 @@ if OUT.exists():
     shutil.rmtree(OUT)
 shutil.copytree(ROOT / "static", OUT)
 write("index.html", home())
-write("guides/index.html", guides_index())
+write("blog/index.html", listing("Blog", f"Fresh, practical posts for Spokane startups and small businesses, every {SITE['blog_days']}.", "/blog/", posts, True))
+write("guides/index.html", listing("Guides", "Practical, local and checked against the source.", "/guides/", guides, False))
 write("about/index.html", about())
 write("404.html", not_found())
-for g in guides:
-    write(f"guides/{g['slug']}/index.html", guide_page(g))
+for p in guides + posts:
+    write(f"{p['section']}/{p['slug']}/index.html", article(p))
 write("CNAME", SITE["domain"] + "\n")
 
-urls = ["/", "/guides/", "/about/"] + [f"/guides/{g['slug']}/" for g in guides]
+urls = ["/", "/blog/", "/guides/", "/about/"] + [f"/{p['section']}/{p['slug']}/" for p in posts + guides]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
       + "".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
-items = "".join(f"<item><title>{esc(g['title'])}</title><link>{BASE}/guides/{g['slug']}/</link><guid>{BASE}/guides/{g['slug']}/</guid>"
-                f"<description>{esc(g['summary'])}</description><pubDate>{date.fromisoformat(g['date']).strftime('%a, %d %b %Y')} 08:00:00 -0800</pubDate></item>"
-                for g in guides[:20])
+feed = sorted(posts + guides, key=lambda p: p["day"], reverse=True)[:30]
+items = "".join(f"<item><title>{esc(p['title'])}</title><link>{BASE}/{p['section']}/{p['slug']}/</link>"
+                f"<guid>{BASE}/{p['section']}/{p['slug']}/</guid><description>{esc(p['summary'])}</description>"
+                f"<pubDate>{p['day'].strftime('%a, %d %b %Y')} 06:00:00 -0800</pubDate></item>" for p in feed)
 write("feed.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{esc(SITE["name"])}</title>'
       f"<link>{BASE}/</link><description>{esc(SITE['tagline'])}</description>{items}</channel></rss>\n")
 
-print(f"Built {len(guides)} guide(s) into _site/{' (drafts included)' if DRAFTS else ''}")
+# llms.txt: a map of the site for AI assistants (llmstxt.org), plus the full text in one file
+llms = [f"# {SITE['name']}", "",
+        f"> {SITE['tagline']} Local, sourced information for Spokane, Washington: licenses, taxes, free business help, marketing and practical AI. New posts every {SITE['blog_days']}.", "",
+        f"Run by the team behind Arcane Designer (https://arcanedesigner.com). Facts are checked against official sources linked on each page. Contact: {SITE['contact_email']}", "",
+        "## Guides", ""] + [f"- [{g['title']}]({BASE}/guides/{g['slug']}/): {g['summary']}" for g in guides] + \
+       ["", "## Blog", ""] + [f"- [{p['title']}]({BASE}/blog/{p['slug']}/): {p['summary']}" for p in posts] + \
+       ["", "## Optional", "", f"- [Full text of every page]({BASE}/llms-full.txt)", f"- [About and editorial standards]({BASE}/about/)"]
+write("llms.txt", "\n".join(llms) + "\n")
+write("llms-full.txt", "\n\n---\n\n".join(plain(p) for p in guides + posts) + "\n")
+
+waiting = [p for p in posts if not live(p)]
+print(f"Built {len(posts)} post(s) and {len(guides)} guide(s) into _site/" + (f"; {len(waiting)} not live yet (draft or future date)" if waiting else ""))

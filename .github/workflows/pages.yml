@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "5 13 * * *"   # every morning about 5 AM Pacific: publishes approved posts whose date has arrived
 permissions:
   contents: read
   pages: write

@@ -14,10 +14,12 @@ python3 tools/build.py --preview  # drafts + relative links, to open the files d
 |---|---|
 | `content/site.json` | Name, logo, contact email, kit links |
 | `content/guides/*.md` | One file per guide (see GUIDES.md) |
-| `content/queue.json` | Guide topics waiting to be written |
+| `content/blog/*.md` | Blog posts (Mon, Wed, Fri), go live on their date once approved |
+| `content/queue.json` | Topics waiting to be written |
 | `static/` | CSS and images, copied as-is |
 | `tools/hero.svg` | Home page illustration |
-| `AUTOMATION.md` | How new guides get drafted and published every week |
+| `AUTOMATION.md` | How the blog drafts, approves and publishes itself |
+| `static/img/brand/` | Jordan's original Launch Spokane logo files |
 
 ## Going live (one time)
 
