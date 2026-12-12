@@ -3,7 +3,6 @@ summary: Five things that decide whether people searching “near me” find you
 date: 2026-12-12
 category: Grow
 status: draft
-kit: build-your-website
 checks:
 - Confirm Google Business Profile steps (verification options change often).
 - Confirm the claim that ChatGPT and other assistants draw on web search results for local questions is still accurate.
@@ -43,7 +42,3 @@ AI assistants and Google both favor pages that answer a specific question clearl
 ## What not to do
 
 Don’t pay for “guaranteed first page” services, and don’t fill your site with dozens of AI-written pages about every neighborhood. Google’s spam policies target exactly that, and it can sink an otherwise good site.
-
-## If you want a hand
-
-Our sister project, Arcane Designer, has a kit that walks through building a small business website with AI, start to finish. Everything above works without it.

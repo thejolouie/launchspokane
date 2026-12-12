@@ -3,7 +3,6 @@ summary: Every free or low-cost business resource we could confirm in Spokane, w
 date: 2026-12-12
 category: Resources
 status: draft
-kit: free-guide
 checks:
 - Each organization below is still active and offering what we say. Open every link.
 - Ask SIMBA, StartUp Spokane and the SBDC whether they’re happy to be listed and if they want their description changed.
@@ -48,4 +47,4 @@ Spokane Public Library and Spokane County Library District give cardholders tool
 
 ## How to get the most from a free adviser
 
-Advisers are generous with their time, so arrive prepared. Bring a one-page summary of your idea, who buys it, what you’ll charge and your three biggest questions. If writing that page is the thing stopping you, AI can help you draft it in an evening. Our free 7-day guide shows how, from the team behind Launch Spokane.
+Advisers are generous with their time, so arrive prepared. Bring a one-page summary of your idea, who buys it, what you’ll charge and your three biggest questions.

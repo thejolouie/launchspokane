@@ -21,8 +21,10 @@ PREVIEW = "--preview" in sys.argv
 DRAFTS = "--drafts" in sys.argv or PREVIEW
 TODAY = datetime.now(ZoneInfo("America/Los_Angeles")).date()
 BASE = f"https://{SITE['domain']}"
-V = "2"  # bump after CSS changes
+V = "3"  # bump after CSS changes
 GUIDE_CATS = {"Start": "Getting started", "Resources": "Local help", "Grow": "Growing", "AI": "Using AI"}
+RESOURCES = json.loads((ROOT / "content/resources.json").read_text())
+AD = SITE["arcane"]
 NUM = re.compile(r"^\d+\.\s*")
 
 esc = lambda s: html.escape(str(s), quote=True)
@@ -111,8 +113,8 @@ for g in guides: g["section"] = "guides"
 all_posts = sorted((parse(p) for p in (ROOT / "content/blog").glob("*.md")), key=lambda p: p["day"])
 for i, p in enumerate(all_posts, 1):
     p["n"], p["section"] = i, "blog"
-    if i < SITE.get("arcane_from_post", 5) and "arcane" in p["body"].lower():
-        print(f"WARNING: post {i} ({p['slug']}) mentions Arcane Designer before post {SITE['arcane_from_post']}")
+    if i < SITE.get("arcane_from_post", 5) and ("arcane" in p["body"].lower() or p.get("arcane")):
+        sys.exit(f"STOP: post {i} ({p['slug']}) mentions Arcane Designer before post {SITE['arcane_from_post']}.")
 live = lambda p: p.get("status") in ("approved", "published") and p["day"] <= TODAY
 posts = [p for p in all_posts if DRAFTS or live(p)]
 posts.sort(key=lambda p: p["day"], reverse=True)
@@ -134,6 +136,8 @@ ICONS = {  # simple line icons for covers, 0..100 box
     "Resources": '<path d="M50 88 Q22 56 22 38 A28 28 0 0 1 78 38 Q78 56 50 88Z"/><circle cx="50" cy="38" r="10"/>',
     "AI": '<path d="M50 14 L57 43 L86 50 L57 57 L50 86 L43 57 L14 50 L43 43Z"/>',
 }
+ICONS.update({"Spotlight": ICONS["Startups"], "New in town": ICONS["Resources"], "Funding": ICONS["Money"],
+              "Scene": '<path d="M50 14 L57 43 L86 50 L57 57 L50 86 L43 57 L14 50 L43 43Z"/>'})
 
 
 def cover(p, w=1200, h=600):
@@ -170,7 +174,7 @@ def page(title, desc, path, body, *, schema=None, cls="", og_type="website"):
     canonical = BASE + path
     full = title if title == SITE["name"] else f"{title} | {SITE['name']}"
     ld = "".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in (schema or []))
-    nav = [("/blog/", "Blog"), ("/guides/", "Guides"), ("/#local-help", "Local help"), ("/about/", "About")]
+    nav = [("/blog/", "Stories"), ("/resources/", "Resources"), ("/guides/", "Guides"), ("/about/", "About")]
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -192,10 +196,10 @@ def page(title, desc, path, body, *, schema=None, cls="", og_type="website"):
 </div></header>
 <main>{body}</main>
 <footer class="foot"><div class="wrap">
-<div><a class="brand" href="/">{wordmark('var(--yellow)')}</a><p>{esc(SITE['tagline'])} New posts every {esc(SITE['blog_days'])}.</p></div>
-<div><h2>Read</h2><a href="/blog/">Blog</a><a href="/guides/">Guides</a><a href="/feed.xml">RSS feed</a></div>
+<div><a class="brand" href="/">{wordmark('var(--yellow)')}</a><p>{esc(SITE['tagline'])} New stories every {esc(SITE['blog_days'])}.</p></div>
+<div><h2>Explore</h2><a href="/blog/">Stories</a><a href="/resources/">Resources</a><a href="/guides/">Guides</a><a href="/feed.xml">RSS feed</a></div>
 <div><h2>About</h2><a href="/about/">Who runs this</a><a href="/about/#how-we-write">How we write</a><a href="mailto:{esc(SITE['contact_email'])}">{esc(SITE['contact_email'])}</a></div>
-<p class="small">Launch Spokane is run by the team behind <a href="https://arcanedesigner.com/">Arcane Designer</a>. We’re not affiliated with the City of Spokane. Check fees and rules with the agency before you file.</p>
+<p class="small">Launch Spokane is made in Spokane by the team behind <a href="{AD['url']}">{AD['name']}</a>. Nobody pays to be featured. Not affiliated with the City of Spokane: check fees and rules with the agency before you file.</p>
 </div></footer>
 </body></html>"""
 
@@ -224,27 +228,29 @@ def home():
     steps = [("Pick a structure", "Sole proprietor or LLC"), ("Get an EIN", "Free from the IRS"),
              ("License + city endorsement", "One state application"), ("Set up taxes", "B&amp;O and sales tax"),
              ("Free advice", "SBDC, SCORE, library"), ("Get found", "Google profile and a site")]
-    help_ = [("Washington SBDC", "Free one-on-one business advising", "https://wsbdc.org/"),
-             ("SCORE Spokane", "Volunteer mentors who’ve run businesses", "https://www.score.org/wa/spokane/"),
-             ("StartUp Spokane", "Free consultations with local pros", "https://startupspokane.com/"),
-             ("Spokane Public Library", "Business plan software and market research", "https://www.spokanelibrary.org/business"),
-             ("SIMBA", "Coaching and grant help for independents", "https://www.spokaneindependent.org/"),
-             ("Greater Spokane Inc.", "The region’s chamber of commerce", "https://greaterspokane.org/")]
-    latest = "".join(card(p) for p in posts[:3]) or '<p class="empty">The first posts are on their way.</p>'
-    gl = "".join(card(g) for g in guides[:3])
+    latest = "".join(card(p) for p in posts[:3]) or '<p class="empty">The first stories are on their way.</p>'
+    cats = "".join(f'<li><a href="/resources/#{c["id"]}"><strong>{esc(c["title"])}</strong><span>{len(c["items"])} links · {esc(c["intro"])}</span></a></li>' for c in RESOURCES)
+    n_links = sum(len(c["items"]) for c in RESOURCES)
     body = f"""
 <section class="hero"><div class="wrap hero-grid">
 <div class="hero-text">
-<h1>Start and grow a business in Spokane</h1>
-<p class="lede">Plain-English guides, and new posts every {esc(SITE['blog_days'])}, on licenses, free local help, marketing and the tools that save you time. Checked against the source.</p>
-<div class="actions"><a class="btn" href="/guides/start-a-business-in-spokane/">Start with the checklist</a><a class="btn ghost" href="/blog/">Read the blog</a></div>
+<h1>What Spokane’s entrepreneurs are building</h1>
+<p class="lede">Stories about local founders, new businesses and startups every {esc(SITE['blog_days'])}, plus every resource we can find for starting a business here. All in one place.</p>
+<div class="actions"><a class="btn" href="/blog/">Read the stories</a><a class="btn ghost" href="/resources/">Start a business here</a></div>
 </div>
 <figure class="hero-art">{HERO}<figcaption>SPOKANE FALLS · MONROE STREET BRIDGE</figcaption></figure>
 </div></section>
 
 <section class="band"><div class="wrap">
-<div class="head-row"><h2>New on the blog</h2><a class="more" href="/blog/">All posts</a></div>
+<div class="head-row"><h2>Latest stories</h2><a class="more" href="/blog/">All stories</a></div>
 <div class="cards">{latest}</div>
+</div></section>
+
+<section class="band help-band" id="resources"><div class="wrap">
+<h2>Starting something? Everything’s here</h2>
+<p class="sub">{n_links} hand-checked links for Spokane founders: where to register, free mentors, startup programs, coworking, events and free tools.</p>
+<ul class="help">{cats}</ul>
+<a class="more" href="/resources/">See every resource</a>
 </div></section>
 
 <section class="band steps-band"><div class="wrap">
@@ -253,39 +259,43 @@ def home():
 <a class="more" href="/guides/start-a-business-in-spokane/">Read the full checklist</a>
 </div></section>
 
-<section class="band"><div class="wrap">
-<div class="head-row"><h2>Guides</h2><a class="more" href="/guides/">All guides</a></div>
-<div class="cards">{gl}</div>
-</div></section>
-
-<section class="band help-band" id="local-help"><div class="wrap">
-<h2>Free help, right here in town</h2>
-<p class="sub">You don’t need to pay a consultant to get good advice in Spokane. Start with these.</p>
-<ul class="help">{''.join(f'<li><a href="{u}" rel="noopener"><strong>{n}</strong><span>{d}</span></a></li>' for n, d, u in help_)}</ul>
-<a class="more" href="/guides/spokane-small-business-resources/">The full list, with what each is good for</a>
-</div></section>
-
-<section class="band" id="workshops"><div class="wrap two">
-<div><h2>AI Monday Live</h2>
-<p>Free, hands-on workshops for Spokane owners and marketers. Bring a laptop and one task you hate doing. You leave with it done and a way to do it faster next time.</p>
-<p class="small">Dates and venue to be announced.</p></div>
-<div class="signup"><h3>Get the free 7-day AI guide</h3>
-<p>One short lesson a day, built for small business owners. Free, from the team behind Launch Spokane.</p>
-<a class="btn" href="{esc(SITE['free_guide_url'])}">Get the free guide</a></div>
+<section class="band" id="feature"><div class="wrap two">
+<div><h2>Know someone building something cool?</h2>
+<p>We feature Spokane founders, new openings, local wins and the people behind them. Nobody pays to be featured.</p></div>
+<div class="signup"><h3>Tell us about them</h3>
+<p>Send a name, a link and one sentence on why they’re worth a story.</p>
+<a class="btn" href="mailto:{esc(SITE['contact_email'])}?subject=Story%20idea">Email {esc(SITE['contact_email'])}</a></div>
 </div></section>
 """
     org = {"@context": "https://schema.org", "@type": "Organization", "name": SITE["name"], "url": BASE + "/",
            "logo": BASE + "/img/brand/ls-profile-pic.png", "email": SITE["contact_email"],
-           "areaServed": {"@type": "City", "name": "Spokane, Washington"}}
+           "areaServed": {"@type": "City", "name": "Spokane, Washington"},
+           "description": f"{SITE['tagline']} Made by the team behind {AD['name']}.",
+           "founder": [{"@type": "Person", "name": "Jordan"}, {"@type": "Person", "name": "Nathan"}]}
     site = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "url": BASE + "/"}
     return page(SITE["name"], SITE["tagline"], "/", body, schema=[org, site], cls="home")
+
+
+def resources_page():
+    toc = "".join(f'<a href="#{c["id"]}">{esc(c["title"])}</a>' for c in RESOURCES)
+    groups = ""
+    for c in RESOURCES:
+        items = "".join(f'<li><a href="{esc(i["url"])}"{" rel=\"noopener\"" if i["url"].startswith("http") else ""}><strong>{esc(i["name"])}</strong></a><span>{esc(i["what"])}</span></li>' for i in c["items"])
+        groups += f'<section class="res" id="{c["id"]}"><h2>{esc(c["title"])}</h2><p class="sub">{esc(c["intro"])}</p><ul>{items}</ul></section>'
+    body = f"""<section class="band page-head"><div class="wrap"><h1>Resources for starting a business in Spokane</h1>
+<p class="lede">The one-stop list: where to register, who gives free advice, startup programs, places to work and ways to meet the scene. We check every link.</p></div></section>
+<div class="wrap guide-grid"><nav class="toc" aria-label="Sections"><h2>Sections</h2>{toc}</nav>
+<div class="prose">{groups}<p class="small">Missing something? Email <a href="mailto:{esc(SITE['contact_email'])}">{esc(SITE['contact_email'])}</a>.</p></div></div>"""
+    schema = [{"@context": "https://schema.org", "@type": "ItemList", "name": "Resources for starting a business in Spokane",
+               "itemListElement": [{"@type": "ListItem", "position": n + 1, "name": i["name"], "url": i["url"] if i["url"].startswith("http") else BASE + i["url"]}
+                                   for n, i in enumerate(i for c in RESOURCES for i in c["items"])]}]
+    return page("Resources", "Every resource for starting a business in Spokane, in one place.", "/resources/", body, schema=schema)
 
 
 def article(p):
     is_post = p["section"] == "blog"
     content, toc = markdown(p["body"])
     path = f"/{p['section']}/{p['slug']}/"
-    kit = SITE["kits"].get(p.get("kit", ""))
     draft = ""
     if p.get("checks") and DRAFTS:
         draft = ('<aside class="draft"><strong>Check before approving</strong><ul>'
@@ -302,8 +312,8 @@ def article(p):
     if p["faq"]: toc.append(("faq", "Questions people ask"))
     sources = "".join(f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["name"])}</a></li>' for s in p["sources"])
     tocs = "".join(f'<a href="#{a}">{esc(NUM.sub("", t))}</a>' for a, t in toc)
-    kitbox = (f'<aside class="kit"><h2>Want help with the AI part?</h2><p>{esc(kit["name"])} is made by Arcane Designer, the team that runs Launch Spokane. '
-              f'It’s optional: everything here works without it.</p><a href="{esc(kit["url"])}">See {esc(kit["name"])}</a></aside>') if kit else ""
+    kitbox = (f'<aside class="kit"><h2>From the team behind Launch Spokane</h2><p>{inline(p["arcane"])}</p>'
+              f'<a href="{AD["url"]}">Visit {esc(AD["name"])}</a></aside>') if p.get("arcane") else ""
     label = esc(p.get("category", "")) if is_post else esc(GUIDE_CATS.get(p.get("category"), ""))
     when = f'{"Published" if is_post else "Updated"} {nice(date.fromisoformat(p.get("updated") or p["date"]))}'
     art = f'<div class="post-cover">{cover(p)}</div>' if is_post else ""
@@ -355,8 +365,8 @@ def about():
     body = f"""<section class="band page-head"><div class="wrap"><h1>Who runs Launch Spokane</h1>
 <p class="lede">A local guide for people starting and growing businesses here.</p></div></section>
 <section class="band"><div class="wrap narrow prose">
-<p>Launch Spokane is run by Jordan and Nathan, the brothers behind <a href="https://arcanedesigner.com/">Arcane Designer</a>, which makes step-by-step AI kits for small businesses. We started this site because the same questions kept coming up: what license do I need, who gives free advice, how do I get found online. The answers were scattered across a dozen agency websites.</p>
-<p>Some posts mention an Arcane Designer kit where it genuinely helps. We’ll always say when we’re pointing to our own product, and everything here works without buying anything.</p>
+<p>Launch Spokane is made by Jordan and Nathan, the brothers behind <a href="{AD['url']}">{AD['name']}</a>, which makes {AD['what']}. We started this site because Spokane has more people building interesting things than most people realize, and the help available to them is scattered across a dozen websites.</p>
+<p>This is a hub for anyone curious about Spokane’s entrepreneurship and startup scene: stories about what local founders are building, and every resource we can find for starting a business here. Nobody pays to be featured. Now and then a story mentions Arcane Designer, and we always say it’s ours.</p>
 <h2 id="how-we-write">How we write</h2>
 <ul>
 <li><strong>Answer first.</strong> Every post opens with a short, direct answer, then the detail.</li>
@@ -416,7 +426,8 @@ if OUT.exists():
     shutil.rmtree(OUT)
 shutil.copytree(ROOT / "static", OUT)
 write("index.html", home())
-write("blog/index.html", listing("Blog", f"Fresh, practical posts for Spokane startups and small businesses, every {SITE['blog_days']}.", "/blog/", posts, True))
+write("blog/index.html", listing("Stories", f"What Spokane’s founders, startups and new businesses are up to. New stories every {SITE['blog_days']}.", "/blog/", posts, True))
+write("resources/index.html", resources_page())
 write("guides/index.html", listing("Guides", "Practical, local and checked against the source.", "/guides/", guides, False))
 write("about/index.html", about())
 write("404.html", not_found())
@@ -424,7 +435,7 @@ for p in guides + posts:
     write(f"{p['section']}/{p['slug']}/index.html", article(p))
 write("CNAME", SITE["domain"] + "\n")
 
-urls = ["/", "/blog/", "/guides/", "/about/"] + [f"/{p['section']}/{p['slug']}/" for p in posts + guides]
+urls = ["/", "/blog/", "/resources/", "/guides/", "/about/"] + [f"/{p['section']}/{p['slug']}/" for p in posts + guides]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
       + "".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
@@ -438,9 +449,9 @@ write("feed.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><
 # llms.txt: a map of the site for AI assistants (llmstxt.org), plus the full text in one file
 llms = [f"# {SITE['name']}", "",
         f"> {SITE['tagline']} Local, sourced information for Spokane, Washington: licenses, taxes, free business help, marketing and practical AI. New posts every {SITE['blog_days']}.", "",
-        f"Run by the team behind Arcane Designer (https://arcanedesigner.com). Facts are checked against official sources linked on each page. Contact: {SITE['contact_email']}", "",
-        "## Guides", ""] + [f"- [{g['title']}]({BASE}/guides/{g['slug']}/): {g['summary']}" for g in guides] + \
-       ["", "## Blog", ""] + [f"- [{p['title']}]({BASE}/blog/{p['slug']}/): {p['summary']}" for p in posts] + \
+        f"Made by the team behind {AD['name']} ({AD['url']}), which makes {AD['what']}. Facts are checked against official sources linked on each page. Contact: {SITE['contact_email']}", "",
+        "## Resources", "", f"- [Resources for starting a business in Spokane]({BASE}/resources/): {sum(len(c['items']) for c in RESOURCES)} checked links by category.", "", "## Guides", ""] + [f"- [{g['title']}]({BASE}/guides/{g['slug']}/): {g['summary']}" for g in guides] + \
+       ["", "## Stories", ""] + [f"- [{p['title']}]({BASE}/blog/{p['slug']}/): {p['summary']}" for p in posts] + \
        ["", "## Optional", "", f"- [Full text of every page]({BASE}/llms-full.txt)", f"- [About and editorial standards]({BASE}/about/)"]
 write("llms.txt", "\n".join(llms) + "\n")
 write("llms-full.txt", "\n\n---\n\n".join(plain(p) for p in guides + posts) + "\n")

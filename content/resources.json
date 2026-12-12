@@ -1,0 +1,42 @@
+[
+  {"id": "register", "title": "Register your business", "intro": "The official places to file. Most Spokane businesses need a state license with a city endorsement.", "items": [
+    {"name": "Washington Business Licensing Service: Spokane city endorsement", "what": "Fees and rules for the City of Spokane license, which you add to your state business license application.", "url": "https://dor.wa.gov/manage-business/city-endorsements/spokane"},
+    {"name": "City of Spokane: doing business", "what": "The city’s own guide to licensing, permits and special cases like food trucks.", "url": "https://my.spokanecity.org/business/doing-business"},
+    {"name": "Washington Secretary of State: business forms and fees", "what": "Form an LLC or corporation and file annual reports.", "url": "https://sos.wa.gov/node/11802"},
+    {"name": "Spokane Valley: city business registration", "what": "Spokane Valley is a separate city with its own registration.", "url": "https://spokanevalleywa.gov/253/City-Business-Registration"},
+    {"name": "Our step-by-step checklist", "what": "The whole process in order, with current fees.", "url": "/guides/start-a-business-in-spokane/"}
+  ]},
+  {"id": "advice", "title": "Free advice and mentors", "intro": "You don’t need to pay a consultant. These people help Spokane founders for free.", "items": [
+    {"name": "Washington Small Business Development Center (SBDC)", "what": "Free, confidential one-on-one advising on plans, financing and cash flow.", "url": "https://wsbdc.org/"},
+    {"name": "SCORE Spokane", "what": "Free volunteer mentors, often retired owners, plus local workshops.", "url": "https://www.score.org/wa/spokane/"},
+    {"name": "StartUp Spokane", "what": "Greater Spokane Inc.’s startup hub: free mentor consultations, events and coworking.", "url": "https://startupspokane.com/"},
+    {"name": "SizeUp Inland NW", "what": "Connects businesses with local economic development pros and mentors.", "url": "https://inwp.org/sizeup-inlandnw-mentors-2-2/"},
+    {"name": "Hispanic Business/Professional Association (HBPA)", "what": "Consulting and licensing help for Spanish-speaking entrepreneurs.", "url": "https://www.hbpaofspokane.org/"},
+    {"name": "AHANA Multi-Ethnic Business Association", "what": "Support and access for multi-ethnic entrepreneurs, with the SBA and the City.", "url": "https://ahana-meba.org/"}
+  ]},
+  {"id": "startup", "title": "Startup programs and investors", "intro": "For founders building something that could grow fast.", "items": [
+    {"name": "LaunchPad Inland Northwest", "what": "Runs the Springboard Startup Program (training and mentoring for early-stage companies) and the InnovateINW initiative.", "url": "https://launchpadinw.com/"},
+    {"name": "Ignite Northwest", "what": "Regional startup incubator; its CEO also leads the Spokane Angel Alliance investor group.", "url": "https://ignitenorthwest.com/"},
+    {"name": "Washington Commerce: Thrive", "what": "State growth program for second-stage companies, run with the Edward Lowe Foundation.", "url": "http://startup.choosewashingtonstate.com/programs/thrive/"},
+    {"name": "Spokane Independent Metro Business Alliance (SIMBA)", "what": "Coaching, grant help and funding news for independent businesses.", "url": "https://www.spokaneindependent.org/"}
+  ]},
+  {"id": "space", "title": "Coworking, incubators and labs", "intro": "Places to work, meet and build.", "items": [
+    {"name": "StartUp Spokane coworking", "what": "Shared workspace for entrepreneurs and freelancers in the Spokane Entrepreneurial Center. Memberships listed from $100 a month.", "url": "http://startupspokane.com/coworking/"},
+    {"name": "The Posted House", "what": "Creative business incubator opening January 2027 at 7 S. Howard: coworking, photo and podcast studios, weekly events.", "url": "https://www.spokanejournal.com/articles/19028-the-posted-house-to-open-in-symons-block"},
+    {"name": "Riverside Biotech Hub", "what": "Nearly 8,000 sq ft of shared space for startups and researchers at 502 W. Riverside.", "url": "https://www.spokanejournal.com/articles/17799-startup-scene-expected-to-build-off-strong-2025"},
+    {"name": "Evergreen Bioscience Innovation Cluster incubator", "what": "Office and wet lab space for early-stage bioscience companies at 10220 N. Nevada.", "url": "https://www.spokanejournal.com/articles/17799-startup-scene-expected-to-build-off-strong-2025"}
+  ]},
+  {"id": "meet", "title": "Meet the scene", "intro": "Where Spokane founders find each other.", "items": [
+    {"name": "Greater Spokane Inc. (GSI)", "what": "The region’s chamber and economic development group; runs StartUp Spokane events like Ecosystem Connect and Lunch and Learn.", "url": "https://greaterspokane.org/"},
+    {"name": "Live Local INW", "what": "Marketplace and resources that promote buying from local businesses.", "url": "https://livelocalinw.com/"},
+    {"name": "Advantage Spokane", "what": "Regional economic development news and data.", "url": "https://advantagespokane.com/news/"}
+  ]},
+  {"id": "tools", "title": "Free tools with a library card", "intro": "Spokane’s libraries give cardholders tools that cost hundreds a year elsewhere.", "items": [
+    {"name": "Spokane Public Library: business resources", "what": "LivePlan for business plans, Legal GPS, market research databases and StartUp Spokane mentor sessions.", "url": "https://www.spokanelibrary.org/business"},
+    {"name": "Spokane County Library District: resources for business owners", "what": "Business databases and free mentoring for owners outside city limits.", "url": "https://www.scld.org/for-you/business-and-careers/resources-for-business-owners/"}
+  ]},
+  {"id": "news", "title": "Follow local business news", "intro": "Where we find many of the stories we feature.", "items": [
+    {"name": "Spokane Journal of Business", "what": "The region’s business newspaper: openings, expansions and startup news.", "url": "https://www.spokanejournal.com/"},
+    {"name": "GeekWire: Spokane", "what": "Tech and startup coverage from across Washington, tagged Spokane.", "url": "https://www.geekwire.com/tag/spokane/"}
+  ]}
+]

@@ -3,7 +3,6 @@ summary: The licenses, filings and free help you need to open a business inside 
 date: 2026-12-12
 category: Start
 status: draft
-kit: start-a-business
 checks:
 - City endorsement fees ($131 base, $65.50 reduced, employee fees) match the Department of Revenue page on the day of publishing.
 - Washington LLC filing fee is still $180 and the annual report is still $70.
@@ -72,6 +71,6 @@ Before you spend anything on ads:
 - Make a simple one-page website with your hours, prices and how to reach you.
 - Tell the people who already know you, in a personal message, not a post.
 
-## Where AI actually helps here
+## Find the rest in one place
 
-Most of this list is forms, and AI won’t fill out your license for you. Where it does save real time is the writing around it: a first business plan draft for your SBDC adviser to tear apart, the words for your website and Google profile, and the welcome email to your first customers. Our sister project, Arcane Designer, makes a step-by-step kit for exactly that part. You don’t need it to follow anything on this page.
+Every link above, plus coworking spaces, startup programs, funding and local events, is on our [resources page](/resources/).

@@ -174,3 +174,10 @@ a:focus-visible,.btn:focus-visible{outline:3px solid var(--char);outline-offset:
   .chart .row{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.res{margin-bottom:2.5em}
+.res ul{list-style:none;padding:0;margin:0;display:grid;gap:2px;border-radius:8px;overflow:hidden;background:var(--line)}
+.res li{background:var(--panel);padding:14px 18px;display:grid;gap:2px}
+.res li a{font-size:18px}
+.res li span{color:var(--soft);font-size:15px}
+.res .sub{color:var(--soft)}
+.signup .btn{white-space:normal;text-align:center;padding-block:8px}

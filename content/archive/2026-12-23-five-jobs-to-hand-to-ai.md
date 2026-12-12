@@ -3,7 +3,6 @@ summary: Practical, low-risk tasks where AI tools save owners real time, with wh
 date: 2026-12-23
 category: AI
 status: draft
-kit: ai-beginner
 answer: The safest first jobs for AI are writing tasks you already know how to judge: replying to reviews, drafting your weekly social posts, turning notes into a customer FAQ, summarizing long emails, and writing a first draft of your Google Business Profile description. You stay the editor; AI does the blank page.
 stats:
 - Jobs to try this week | 5
@@ -40,6 +39,6 @@ Paste a long vendor email or contract section and ask for the three things you n
 
 Ask for a description that says what you do, where in Spokane, and who it’s for, in under 750 characters. Plain beats clever.
 
-## If you want a guided start
+## Start small
 
-Arcane Designer, the team that runs Launch Spokane, makes an AI Beginner Kit that walks through exactly these kinds of first tasks, step by step. You don’t need it to try anything on this list.
+Pick one of these five, use it every day for a week, and only then add a second. The owners who get the most from AI aren’t the ones who try every tool. They’re the ones who make one habit stick.
