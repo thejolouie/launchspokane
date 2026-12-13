@@ -4,7 +4,7 @@ date: 2026-12-23
 category: Scene
 status: draft
 arcane: Several founders this year leaned on AI to work faster, from Voltage Electronics using it to identify inventory to small teams writing their own marketing. If you want to start using AI in your own business, Arcane Designer, made by the team behind Launch Spokane, has step-by-step kits for beginners.
-answer: Spokane’s 2026 highlights included Blaze Barrier’s $760,000 seed round for wildfire defense, Voltage Electronics growing toward $15 million in revenue through live shopping, new spaces for founders like the Riverside Biotech Hub and The Posted House, and a wave of downtown openings. One notable departure: retail-returns startup BuyWander moved its headquarters to the Seattle area.
+answer: Spokane’s 2026 highlights included Blaze Barrier’s $760,000 seed round for wildfire defense, Voltage Electronics growing toward $15 million in revenue through live shopping, new spaces for founders like the Riverside Biotech Hub and The Posted House, and a wave of downtown openings. One notable departure: retail-returns startup BuyWander moved its headquarters to Kent in August.
 stats:
 - Raised by Blaze Barrier | $760K
 - Voltage revenue, on track | $15M
@@ -19,10 +19,9 @@ chart_note: Team sizes as reported in the sources below at the time of each arti
 faq:
 - What was the biggest Spokane startup funding news of 2026? | Among the stories we covered, Blaze Barrier’s $760,000 seed round, co-led by Avista Development and Barton Ventures.
 - Where can Spokane founders work and meet? | StartUp Spokane coworking, the Riverside Biotech Hub, the Evergreen Bioscience Innovation Cluster incubator, and The Posted House from January 2027. See our [resources page](/resources/).
-- What should Spokane founders watch in 2027? | LaunchPad Inland Northwest has said it wants to help 100 startups through its Springboard program in 2026 and grow from there, and local leaders have called for more early-stage capital.
+- What should Spokane founders watch in 2027? | LaunchPad Inland Northwest co-founder Bill Kalivas said he’d love to help 100 startups in 2026, and he and Spokane Angel Alliance president Tom Simpson have both called for more early-stage investment. The question is whether more local angel money shows up.
 checks:
-- Confirm the BuyWander headquarters move details in the GeekWire article.
-- Confirm LaunchPad INW's stated 2026 goal wording.
+- Facts checked against the linked articles on Dec 13.
 sources:
 - Spokane startup Blaze Barrier heats up with new funding (GeekWire) | https://www.geekwire.com/2026/spokane-startup-blaze-barrier-heats-up-with-new-funding-for-quick-deploy-wildfire-defense-system/
 - BuyWander moves HQ from Spokane to Seattle area (GeekWire) | https://www.geekwire.com/2026/buywander-moves-hq-from-spokane-to-seattle-area-as-retail-returns-startup-grows-team-to-325-people/
@@ -50,8 +49,8 @@ A first-time bar owner opened **Elegance** in a 1909 rail warehouse, **Method Ju
 
 ## One that got away
 
-Retail-returns startup **BuyWander** moved its headquarters from Spokane to the Seattle area as it grew. Keeping fast-growing companies here is the challenge local leaders keep naming, alongside more early-stage capital.
+Retail-returns startup **BuyWander**, founded in Spokane in 2023, moved its headquarters to Kent in August, saying it wanted leadership closer to the Seattle area’s retail and e-commerce industry. It had grown to 325 employees. Keeping fast-growing companies here is the challenge local leaders keep naming, alongside more early-stage capital.
 
 ## What to watch in 2027
 
-Watch how many startups come through LaunchPad Inland Northwest’s Springboard program, whether new angel money shows up, and which empty downtown spaces turn into someone’s next big idea. We’ll be covering them every Monday, Wednesday and Friday.
+Watch how many startups LaunchPad Inland Northwest helps, whether new angel money shows up, and which empty downtown spaces turn into someone’s next big idea. We’ll be covering them every Monday, Wednesday and Friday.

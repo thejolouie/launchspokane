@@ -26,7 +26,7 @@ Every summer the Inland Northwest watches the sky for smoke. One Spokane founder
 
 ## How the product works
 
-Each line is made of connected modules filled with a non-toxic extinguishing powder. When fire reaches a module, a fuse sets it off, knocking the flames down and leaving a barrier behind. Lines can be laid out quickly, and modules that never go off can be reused. The design is patent pending, and the U.S. Department of Transportation has signed off on shipping it by regular carrier.
+Each line is made of connected modules filled with a non-toxic extinguishing powder. When fire reaches a module, a fuse sets it off, knocking the flames down and leaving a barrier behind. Lines can be laid out quickly, and modules that never go off can be reused. Schuler says that can buy firefighters an extra 5 to 10 minutes. The design is patent pending, and the U.S. Department of Transportation has signed off on shipping it by regular carrier.
 
 ## The money and the team
 

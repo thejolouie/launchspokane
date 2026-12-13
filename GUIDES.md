@@ -1,4 +1,4 @@
-# Writing a blog post
+# Writing a story (blog post)
 
 One file per post in `content/blog/`, named `YYYY-MM-DD-slug.md`. The date in the name and `date:` must match: that's the day it goes live. Same format as guides below, plus:
 
@@ -11,6 +11,7 @@ chart_title: What the bars show
 chart:
 - Label | number | shown text
 chart_note: Where the numbers come from.
+arcane: Optional, from post 5 only. One or two sentences pointing to Arcane Designer, saying it's made by the team behind Launch Spokane.
 faq:
 - Question? | Answer.      (3 or 4, the questions people type into Google or ask an AI)
 ```
@@ -31,9 +32,8 @@ title: How to start a business in Spokane: a step-by-step checklist
 summary: One or two sentences for the card and search results.
 date: 2026-12-12
 updated: 2027-02-01        (optional, when revised)
-category: Start            (Start, Resources, Grow or AI)
+category: Start            (guides: Start, Resources, Grow or AI; stories: Spotlight, New in town, Funding, Scene or AI)
 status: draft              (draft or published; only published goes live)
-kit: start-a-business      (optional; a key from content/site.json kits)
 checks:
 - Each fact a person must confirm before publishing.
 sources:
@@ -48,6 +48,6 @@ Body in simple Markdown: ## and ### headings, paragraphs, - lists, 1. lists,
 - **Local and specific.** Every guide answers a question a Spokane owner actually searches, with Spokane names, places, fees and links. If it would read the same for any city, it isn't ready.
 - **Facts come from the source.** Fees, rules and deadlines link to the agency's own page under `sources`. Anything not yet confirmed goes in `checks`.
 - **A person checks before publishing.** Changing `status` to `published` means someone read every item in `checks` against its source. Then delete the `checks` list.
-- **Kits only where they truly help.** At most one mention in the body, always saying Arcane Designer runs this site, and the guide must work without buying anything. The kit box at the bottom comes from `kit:`.
-- **No invented examples, quotes or businesses.** Real Spokane examples need the owner's OK.
+- **No ads.** The site promotes no product or service. Arcane Designer appears only through the `arcane:` line (stories from post 5, about one in four) and the site-wide footer and About page.
+- **No invented examples, quotes or businesses.** Stories about real Spokane businesses come from published reporting or the business's own pages, linked as sources and summarized in our own words.
 - Real apostrophes and quotes (’ “ ”). No HTML.

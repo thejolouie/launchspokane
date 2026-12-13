@@ -1,9 +1,9 @@
 [
-  {"slug": "spokane-businesses-using-ai-for-marketing", "title": "How Spokane small businesses are using AI for marketing (with 3 local examples)", "kit": "ai-for-marketing", "needs": "Three real Spokane businesses that agree to be featured. Do not write this one until Jordan names them."},
-  {"slug": "free-marketing-for-spokane-businesses", "title": "Free and low-cost marketing for Spokane businesses", "kit": "ai-for-marketing"},
-  {"slug": "small-business-website-in-a-weekend", "title": "Building a small business website in a weekend", "kit": "build-your-website"},
-  {"slug": "should-you-go-back-to-school-for-ai", "title": "Should you go back to school to learn AI? An honest cost comparison", "kit": "ai-beginner", "needs": "Real, current prices for Spokane-area certificate programs, with links."},
-  {"slug": "spokane-coworking-spaces", "title": "Spokane coworking spaces compared", "kit": "free-guide", "needs": "Current prices and hours, confirmed by phone or the spaces’ own sites."},
-  {"slug": "spokane-networking-events", "title": "Spokane networking events for entrepreneurs, updated monthly", "kit": "free-guide", "needs": "Event dates from organizers’ own calendars. Refresh monthly."},
-  {"slug": "ai-prompts-for-spokane-business-owners", "title": "10 AI prompts every Spokane business owner should try this week", "kit": "free-guide"}
+  {"lead": "Method Juice Cafe bottled juice wholesale launch (planned January 2027)", "source": "https://www.spokanejournal.com/articles/18939-new-local-food-and-drink-ventures-take-shape", "needs": "Confirm it launched and where it's sold."},
+  {"lead": "The Posted House opening (Jan. 1, 2027): first events and member stories", "source": "https://www.spokanejournal.com/articles/19028-the-posted-house-to-open-in-symons-block", "needs": "Confirm it opened; check its own site or social pages for events."},
+  {"lead": "Kindlers Millwood location opening", "source": "https://www.spokanejournal.com/articles/18680-kindlers-opening-spokane-valley-location", "needs": "Confirm the opening date."},
+  {"lead": "Startups that presented to the Spokane Angel Alliance raised $26.4M in 2025", "source": "https://www.spokanejournal.com/articles/17940-startups-presenting-to-the-spokane-angel-alliance-raise-264m-in-2025", "needs": "Read the article; look for 2026 numbers."},
+  {"lead": "LaunchPad Inland Northwest and InnovateINW: who went through in 2026", "source": "https://launchpadinw.com/", "needs": "Use LaunchPad's own pages or reporting."},
+  {"lead": "Spokane coworking spaces compared", "source": "/resources/#space", "needs": "Current prices and hours from each space's own site."},
+  {"lead": "Where to meet other founders in Spokane this month", "source": "/resources/#meet", "needs": "Event dates from organizers' own calendars. Refresh monthly."}
 ]

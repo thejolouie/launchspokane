@@ -22,7 +22,7 @@ Labs use enormous amounts of energy, water and single-use plastic. A Spokane com
 
 ## What Impact Laboratories does
 
-Impact Laboratories is the verification and software arm connected to **My Green Lab**, a nonprofit founded in 2013 whose certification has become a standard for sustainable labs. Impact verifies that labs meet the certification, sells software to help them maintain it, and supports **ACT labels**, which score lab chemicals, equipment and supplies for sustainability.
+Impact Laboratories is the commercial arm of **My Green Lab**, a nonprofit founded in 2013 whose certification has become a standard for sustainable labs. James Connelly is CEO of both. Impact verifies that labs meet the certification, sells software to help them maintain it, and supports **ACT labels**, which score lab chemicals, equipment and supplies for sustainability.
 
 ## The reach
 

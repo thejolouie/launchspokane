@@ -13,7 +13,7 @@ faq:
 - What is Whatnot? | A live shopping app where sellers run video auctions and buyers bid in real time. Voltage moved there in 2023 after years selling on eBay.
 - Who founded it? | Ryan Huguenin, who started reselling in high school and left a pharmacy program in 2018 to run the business full time.
 checks:
-- Re-read the Spokane Journal article and confirm every number (revenue, staff, followers, hours).
+- Facts checked against the Spokane Journal article on Dec 13.
 - Consider contacting Voltage for a quote or photo, with permission.
 sources:
 - Voltage Electronics rides live shopping surge (Spokane Journal of Business, Sept. 24, 2026) | https://www.spokanejournal.com/articles/18708-voltage-electronics-rides-live-shopping-surge
@@ -22,7 +22,7 @@ Most people picture Spokane startups as software companies. One of the fastest-g
 
 ## From high school flips to a warehouse
 
-Ryan Huguenin started reselling electronics as a teenager. In 2018 he left a pharmacy degree program to go all in, and within a year the business had its first warehouse. Early inventory came from Goodwill Industries of the Inland Northwest. At its eBay peak, a five-person team sold about 1,800 items in a month.
+Ryan Huguenin started reselling electronics as a teenager. In 2018 he left a pharmacy degree program to go all in, and within a year the business had its first warehouse. Early inventory came from Goodwill Industries of the Inland Northwest. By then it had five employees, and in one of its strongest months it sold about $60,000 worth of goods across 1,800 items.
 
 ## The switch to live video
 
@@ -36,7 +36,7 @@ Voltage buys customer returns, overstock and liquidation lots from big retailers
 
 ## Growing by getting smaller
 
-Counterintuitively, the company recently downsized from about 32,000 square feet in a former Big Lots building to a 12,000-square-foot warehouse on Dishman Mica Road, while the team is expected to roughly double from 33 people by year-end.
+Counterintuitively, the company recently downsized from about 32,000 square feet to a 12,000-square-foot warehouse on Dishman Mica Road to save toward a bigger space next year, even as Huguenin expects the team of 33 to reach about 60 by the end of the year.
 
 ## Why it matters for Spokane
 

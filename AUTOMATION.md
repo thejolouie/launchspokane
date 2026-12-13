@@ -1,34 +1,43 @@
-# How the blog runs itself
+# How the stories run themselves
 
-**Cadence:** a new post every Monday, Wednesday and Friday, about Spokane startups and small businesses.
+**Cadence:** a new story every Monday, Wednesday and Friday about something a Spokane entrepreneur is doing.
 **The only human step:** Jordan's 10-minute Monday review.
 
 ## The loop
 
-1. **Thursday, Claude scheduled task: write next week's posts.** Writes three posts (Mon, Wed, Fri of the following week) into `content/blog/YYYY-MM-DD-slug.md` with `status: draft`, following GUIDES.md (quick answer, key figures, a chart where there's real data, FAQ, sources, and a `checks:` list of facts a person must confirm). Opens one pull request, "Blog: week of <date>", listing every check.
-2. **Monday, Jordan (10 minutes): approve.** Opens the PR preview, reads the checks, fixes or comments. Changes `status: draft` to `status: approved` (or tells Claude in the PR) and merges.
-3. **Every morning, GitHub Actions: publish.** The site rebuilds at about 5 AM Pacific. Any approved post whose date has arrived goes live, and the sitemap, RSS feed and `llms.txt` update with it. Nothing goes live early and nothing waits on a person once approved.
+1. **Thursday, Claude scheduled task: write next week's stories.** Reads `content/queue.json` and recent Spokane business news (Spokane Journal of Business, GeekWire Spokane, organizations' own pages), picks three stories not yet covered, and writes them into `content/blog/YYYY-MM-DD-slug.md` with `status: draft`, following GUIDES.md. Every fact is checked against its source before the PR opens; anything that could be out of date goes in `checks:`. Opens one pull request, "Stories: week of <date>", listing every check.
+2. **Monday, Jordan (10 minutes): approve.** Reads the PR, fixes or comments, changes `status: draft` to `status: approved` and merges.
+3. **Every morning, GitHub Actions: publish.** The site rebuilds at about 5 AM Pacific. Any approved story whose date has arrived goes live, and the sitemap, RSS feed and `llms.txt` update with it.
 
-If Jordan misses a Monday, nothing breaks: unapproved drafts simply don't publish.
+If Jordan misses a Monday, nothing breaks: unapproved drafts don't publish.
 
 ## Monthly freshness check
 
-**First of each month, Claude scheduled task:** re-opens every source link in published guides and posts, compares fees, dates and names, and opens one PR with corrections and a new `updated:` date.
+**First of each month, Claude scheduled task:** re-opens every link on `/resources/` and in published guides, fixes dead links and changed fees or names, adds new local programs and spaces it finds, and opens one PR.
 
-## Content mix (so it doesn't get repetitive)
+## Story mix
 
-- **Monday: Spokane startups and local business news** (openings, programs, grants, events), always linking the original reporting or the organization's own page.
-- **Wednesday: money, licenses, taxes and deadlines**, with numbers from official sources.
-- **Friday: how-to** (marketing, getting found, practical AI).
+Rotate so no two in a row feel the same:
+- **Spotlight:** one founder or business and what they're doing.
+- **New in town:** openings and expansions, often a roundup of two or three.
+- **Funding:** grants, angel and venture rounds, with the investors named.
+- **Scene:** new spaces, programs, events, and the occasional roundup.
+- **AI:** how a local business is actually using AI.
+
+Skip holidays (Christmas, New Year's Day) rather than publishing into a dead day.
 
 ## Arcane Designer mentions
 
-Posts 1 to 4 never mention it (the build warns if one does). From post 5, at most about one post in four, and only where a kit genuinely helps with the task in that post, always saying it's the same team.
+- Never in posts 1 to 4 (the build stops if one does).
+- From post 5, at most about one story in four, through an `arcane:` line in the front matter: one or two plain sentences, always saying it's made by the team behind Launch Spokane. Best fit: stories about using AI.
+- Never in the body text, the title or the answer box. Arcane is always named on the About page, in the footer, in `llms.txt` and in structured data.
+- Never advertise Launch Spokane LLC's own marketing services.
 
 ## Ground rules for the scheduled tasks
 
 - Never publish directly: drafts only, always through a PR.
-- Never invent local businesses, quotes, prices, events or statistics. Unconfirmed facts go in `checks`, or the topic waits.
-- Real Spokane businesses are featured only with the owner's OK.
+- Stories come from published reporting or the business's own public pages, linked under `sources`, summarized in our own words. Never copy paragraphs, never invent quotes, numbers or businesses.
+- Say how old a fact is when the source is more than six months old.
+- If an owner asks to be left out or corrected, do it the same day.
 
-These tasks are switched on once the `launchspokane` repository exists and the site is live.
+These tasks are switched on once the site is live on GitHub Pages.

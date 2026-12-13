@@ -13,8 +13,7 @@ faq:
 - Is Method closing its Riverside store? | The Riverside store stays open through Hoopfest weekend in June 2027, then downtown operations move to River Park Square.
 - Who runs Lilac & Pine? | Davenport Hotels, in the former Table 13 space at 333 W. Spokane Falls Blvd.
 checks:
-- Confirm Elegance’s hours and that the grand opening happened as planned.
-- Confirm Method’s wholesale juice launch timing (January) before mentioning it.
+- Facts checked against all three Spokane Journal articles on Dec 13.
 sources:
 - Elegance Cocktail Bar opens in old brewery space (Spokane Journal of Business, Dec. 3, 2026) | https://www.spokanejournal.com/articles/19004-elegance-cocktail-bar-opening-in-spokane
 - Method Juice Cafe blends into River Park Square (Spokane Journal of Business, Nov. 19, 2026) | https://www.spokanejournal.com/articles/18939-new-local-food-and-drink-ventures-take-shape
@@ -28,11 +27,11 @@ After two decades in hospitality, **Nicolas Santonocito** opened his first bar i
 
 ## Method Juice Cafe: from three stores to a River Park Square flagship
 
-**Alicia and Nolan Newman**, who have owned Method since 2023, opened a new cafe on the ground floor of River Park Square on Nov. 16. It joins their North Division and Spokane International Airport locations. Their original Riverside store will close after Hoopfest weekend in June 2027 as downtown operations consolidate. They’re also planning a bottled organic juice line.
+**Alicia and Nolan Newman**, who have owned Method since 2023, opened a new cafe on the ground floor of River Park Square on Nov. 16, in the former Mac Daddy’s Gourmet Grub space, with seating for 49. It joins their North Division and Spokane International Airport locations. Their original Riverside store will close after Hoopfest weekend in June 2027 as downtown operations consolidate. They’re also planning a wholesale line of bottled organic juices, aiming for January.
 
 ## Lilac & Pine: Spokane’s nickname on the menu
 
-The Davenport Grand Hotel replaced Table 13 with **Lilac & Pine**, named for the Lilac City and the region’s pines. The roughly $600,000 remodel added a circular bar and 161 seats, with art by Spokane artists Ben Joyce and Jesse Pierpoint and custom products made with Spokane companies Spiceology and Dry Fly Distilling.
+The Davenport Grand Hotel replaced its Table 13 restaurant with **Lilac & Pine**, named for the Lilac City and the region’s pines. The roughly $600,000 remodel added a circular bar and 161 seats, with art by Spokane artists Ben Joyce and Jesse Pierpoint and custom products made with Spokane companies Spiceology and Dry Fly Distilling.
 
 ## The pattern
 

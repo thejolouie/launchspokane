@@ -1,9 +1,9 @@
-title: The Posted House: a new home for Spokane’s creative entrepreneurs opens in January
+title: The Posted House: a new home for Spokane’s creative entrepreneurs opens Jan. 1
 summary: A Spokane PR agency is turning the second floor of the historic Symons Block into coworking, photo and podcast studios and weekly events.
 date: 2026-12-21
 category: Scene
 status: draft
-answer: The Posted House is a creative business incubator opening in January 2027 on the second floor of the Symons Block, 7 S. Howard in downtown Spokane. Created by Christine Burns of Posted Consulting, it combines coworking, a photo and video studio, a podcast studio and weekly events, with gym-style memberships in three tiers.
+answer: The Posted House is a creative business incubator opening Jan. 1, 2027 on the second floor of the Symons Block, 7 S. Howard in downtown Spokane. Created by Christine Burns of Posted Consulting, it combines coworking, a photo and video studio, a podcast studio and weekly events, with gym-style memberships in three tiers.
 stats:
 - Square feet | 3,000
 - Studios | 2
@@ -13,7 +13,7 @@ faq:
 - Who is it for? | Creative entrepreneurs and small businesses that need a place to work, make content and meet other founders.
 - How much does it cost? | Membership prices hadn’t been published as of early December 2026.
 checks:
-- Confirm the opening date and whether membership prices are public yet.
+- Confirm the Jan. 1 opening is still on and whether membership prices are public yet.
 sources:
 - The Posted House plans opening in Symons Block (Spokane Journal of Business, Dec. 3, 2026) | https://www.spokanejournal.com/articles/19028-the-posted-house-to-open-in-symons-block
 ---
@@ -32,7 +32,7 @@ About 3,000 square feet on the building’s second floor, with:
 - A **podcast recording and production studio**.
 - A **kitchen** with a portable island for events.
 
-Studios and the conference room are booked online. Several events are planned each week.
+The studios and conference room are booked online; the rest is first come, first served. Several events are planned each week.
 
 ## How membership works
 
