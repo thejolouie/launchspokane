@@ -2,7 +2,7 @@ title: How a Spokane Valley reseller turned live shopping into a $15 million bus
 summary: Voltage Electronics started with one founder flipping gadgets. Now it streams sales about 30 hours a day to more than 600,000 followers.
 date: 2026-12-14
 category: Spotlight
-status: draft
+status: approved
 answer: Voltage Electronics is a Spokane Valley company that buys returned, overstock and used electronics and sells them through live video auctions on Whatnot. Founder Ryan Huguenin says it’s on track to pass **$15 million** in revenue in 2026, up from $6 million to $7 million the year before, with 33 employees.
 stats:
 - Revenue on track for 2026 | $15M

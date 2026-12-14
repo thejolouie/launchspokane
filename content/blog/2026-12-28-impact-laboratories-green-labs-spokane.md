@@ -2,7 +2,7 @@ title: The Spokane company certifying green labs in nearly 50 countries
 summary: Impact Laboratories checks whether research labs live up to their sustainability claims, and it does it from Spokane.
 date: 2026-12-28
 category: Spotlight
-status: draft
+status: approved
 answer: Impact Laboratories is a Spokane-based company that verifies labs for My Green Lab certification, provides software to keep them on track, and supports ACT labels that score lab products for sustainability. In February 2025 it raised nearly **$5 million** in Series A funding led by a group including Spokane Angel Alliance, and it reported verifying some **3,800 labs** worldwide.
 stats:
 - Labs verified worldwide | 3,800

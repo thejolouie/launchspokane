@@ -2,7 +2,7 @@ title: Spokane’s startup and small business scene in 2026: the year in review
 summary: Funding for wildfire tech, a live-shopping boom, new incubators and downtown openings. The stories that defined the year, and what to watch in 2027.
 date: 2026-12-23
 category: Scene
-status: draft
+status: approved
 arcane: Several founders this year leaned on AI to work faster, from Voltage Electronics using it to identify inventory to small teams writing their own marketing. If you want to start using AI in your own business, Arcane Designer, made by the team behind Launch Spokane, has step-by-step kits for beginners.
 answer: Spokane’s 2026 highlights included Blaze Barrier’s $760,000 seed round for wildfire defense, Voltage Electronics growing toward $15 million in revenue through live shopping, new spaces for founders like the Riverside Biotech Hub and The Posted House, and a wave of downtown openings. One notable departure: retail-returns startup BuyWander moved its headquarters to Kent in August.
 stats:

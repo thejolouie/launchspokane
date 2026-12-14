@@ -2,7 +2,7 @@ title: New in Spokane: a cocktail lounge in a 1909 rail warehouse, a juice cafe�
 summary: Three openings worth knowing about from the last few months, and the entrepreneurs behind them.
 date: 2026-12-16
 category: New in town
-status: draft
+status: approved
 answer: Three notable Spokane openings this fall: **Elegance**, a cocktail lounge by first-time bar owner Nicolas Santonocito in the historic Luminaria building (grand opening Dec. 5); **Method Juice Cafe**’s new River Park Square location (opened Nov. 16); and **Lilac & Pine**, a Pacific Northwest restaurant at the Davenport Grand Hotel (opened in May).
 stats:
 - Year Elegance’s building went up | 1909

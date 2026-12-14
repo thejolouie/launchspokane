@@ -2,7 +2,7 @@ title: Blaze Barrier: the Spokane startup building a fire line in a box
 summary: A barn fire story inspired a modular wildfire barrier that crews can roll out in minutes. Here’s how it works and where the company is headed.
 date: 2026-12-18
 category: Funding
-status: draft
+status: approved
 answer: Blaze Barrier is a Spokane startup that makes a portable, modular “fire line in a box”: 25-foot lines of modules filled with a non-toxic extinguishing powder that release when flames reach them. Founder Jacob Schuler closed a **$760,000** seed round in early 2026, co-led by Avista Development and Barton Ventures, and plans a production facility that could eventually assemble 1,000 lines a day.
 stats:
 - Seed round, 2026 | $760K

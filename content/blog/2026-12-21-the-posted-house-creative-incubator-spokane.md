@@ -2,7 +2,7 @@ title: The Posted House: a new home for Spokane’s creative entrepreneurs opens
 summary: A Spokane PR agency is turning the second floor of the historic Symons Block into coworking, photo and podcast studios and weekly events.
 date: 2026-12-21
 category: Scene
-status: draft
+status: approved
 answer: The Posted House is a creative business incubator opening Jan. 1, 2027 on the second floor of the Symons Block, 7 S. Howard in downtown Spokane. Created by Christine Burns of Posted Consulting, it combines coworking, a photo and video studio, a podcast studio and weekly events, with gym-style memberships in three tiers.
 stats:
 - Square feet | 3,000
