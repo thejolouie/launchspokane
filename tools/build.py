@@ -9,7 +9,7 @@ Standard library only. Content lives in content/, static files in static/.
 Posts publish themselves: a post with status: approved goes live on its date (Pacific time)
 because the GitHub Action rebuilds the site every morning.
 """
-import hashlib, html, json, re, shutil, sys
+import hashlib, html, json, os, re, shutil, sys
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -20,7 +20,8 @@ SITE = json.loads((ROOT / "content/site.json").read_text())
 PREVIEW = "--preview" in sys.argv
 DRAFTS = "--drafts" in sys.argv or PREVIEW
 TODAY = datetime.now(ZoneInfo("America/Los_Angeles")).date()
-BASE = f"https://{SITE['domain']}"
+BASE = (os.environ.get("SITE_URL") or f"https://{SITE['domain']}").rstrip("/")  # Pages sets SITE_URL: github.io address until the custom domain is on
+PATH = re.sub(r"^https?://[^/]+", "", BASE)  # "/launchspokane" on github.io, "" on the custom domain
 V = "3"  # bump after CSS changes
 GUIDE_CATS = {"Start": "Getting started", "Resources": "Local help", "Grow": "Growing", "AI": "Using AI"}
 RESOURCES = json.loads((ROOT / "content/resources.json").read_text())
@@ -417,6 +418,8 @@ def relativize(rel, text):
 def write(rel, text):
     if PREVIEW and rel.endswith(".html"):
         text = relativize(rel, text).replace("</title>", '</title>\n<meta name="claude:search" content="Preview of Launch Spokane, a local website and blog for starting and growing a business in Spokane, Washington. Bright yellow and charcoal brand with a circle-arrow logo, a black-and-white illustration of Spokane Falls, blog posts with quick answers, charts and FAQs, guides and a list of free local business help.">', 1)
+    elif PATH and rel.endswith((".html", ".xml", ".txt")):
+        text = re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{PATH}/', text)
     p = OUT / rel
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(text)
