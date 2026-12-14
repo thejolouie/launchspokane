@@ -2,7 +2,7 @@ title: Brickyard Barbershop and the North Monroe comeback
 summary: A barber who started at 34 bought a 1906 building on Monroe Street in 2016. Then the street changed around him.
 date: 2026-12-30
 category: Spotlight
-status: approved
+status: draft
 answer: Brickyard Barbershop is a 1,200-square-foot shop at 2802 N. Monroe in Spokane’s North Monroe Business District, co-owned by Chris Banka. Eight independent barbers give 80 to 100 haircuts a day. Banka and his wife, Meredith, bought the 1906 building in 2016, two years before the city’s Monroe Street road diet helped turn the corridor into a shopping destination.
 stats:
 - Haircuts a day | 80–100
